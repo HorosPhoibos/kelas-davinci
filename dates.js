@@ -291,3 +291,53 @@ Object.assign(DTRAVEL, {
 'bakoel': ['motor', 3, 0, 'gem', ''],
 'taman-langsat': ['kereta', 14, 0, 'gem', '']
 });
+
+/* Riset ke-3 (Des 2026): balasan thread Threads, "Ngedate di Jakarta yang seru kemana?", "fun activities affordable", "tempat jalan-jalan selain Kota Tua/Monas", "underrated Jakarta", "private movie date" */
+DATES.push(
+['private-movie', 'Private movie room ETIVE+ (Gading Serpong)', 'Tangerang', 'Main & aktivitas', 'jum sab min', 1, '±Rp70rb (kata pengunjung)', 'Viral di Threads: ruang nonton privat dengan sofa bed, dingin, boleh bawa makanan', 'Rekam hanya suasana ruangan sebelum film mulai', 'Ramai ditanya di Threads: reservasi dulu'],
+['moja-skate', 'Roller skate di Moja Museum (Senayan)', 'Jakarta Pusat', 'Main & aktivitas', 'sab min', 2, 'Rp100–200rb (cek)', 'Disarankan warga Threads: main sepatu roda bareng, saling pegangan', 'Kamera rendah di lantai, slow-mo putaran', 'Pakai pelindung lutut'],
+['walking-tour', 'Jakarta walking tour (Jakarta Good Guide dll.)', 'Jakarta Pusat', 'Seni & budaya', 'sab min', 1, 'Bayar sukarela/ringan', 'Paling sering direkomendasikan di Threads: jalan bareng pemandu, banyak cerita sejarah', 'Walking shot, mode Horizon Steady', 'Daftar lewat Instagram penyelenggara; pakai sepatu nyaman'],
+['kota-tua-adams', 'Kota Tua ala lagu "Berwisata"', 'Jakarta Barat', 'Trip seharian', 'sab min', 1, 'Rp100–200rb berdua', 'Saran Threads: KRL ke Stasiun Kota, museum, pizza, lalu kue & kopi di bakery', 'Montage diiringi musik sendiri (hindari lagu berhak cipta saat upload)', 'Naik KRL dari Pasar Senen, tanpa repot parkir'],
+['acaraki', 'Acaraki Jamu (Kota Tua)', 'Jakarta Barat', 'Kopi & dessert', 'sab min', 1, 'Rp30–60rb', 'Jamu diseduh seperti kopi spesialti (V60, espresso beras kencur)', 'Close-up proses seduh, look Vintage', 'Gabung dengan rute Kota Tua'],
+['boardgame', 'Board game cafe (ChaCha, Papan Hobbies dll.)', 'Jakarta Barat', 'Main & aktivitas', 'jum sab min', 1, 'Rp50–100rb', 'Main board game atau mahjong berdua; ada acara mingguan', 'Top-down shot meja, reaksi saat menang', 'Cek jadwal event di Instagram kafe'],
+['jakbar-activity', 'Wall climbing, pottery & melukis (Jakarta Barat)', 'Jakarta Barat', 'Kelas bareng', 'sab min', 2, 'Rp100–300rb', 'Satu kawasan untuk wall climbing (Central Park), pottery, dan melukis', 'Timelapse lukisan, slow-mo pottery', 'Pilih satu atau dua aktivitas sehari'],
+['membatik', 'Kelas membatik', 'Jakarta Barat', 'Kelas bareng', 'sab min', 1, 'Rp50–150rb', 'Belajar membatik dan bawa pulang kainnya (mis. Museum Tekstil)', 'Close-up canting dan malam panas, look Vintage', 'Cek jadwal kelas di museum'],
+['waduk-ria-rio', 'Taman Waduk Ria Rio (Pulomas)', 'Jakarta Timur', 'Alam & piknik', 'sab min', 1, 'Gratis', 'Waduk dengan jogging track dan view terbuka, dekat rumah', 'Pantulan sunset di waduk, Horizon Steady', 'Paling enak sore hari'],
+['walking-drums', 'Walking Drums (pantai privat Ancol)', 'Jakarta Utara', 'Makan', 'sab min', 2, 'Rp150–300rb', 'Resto dengan area pantai yang lebih tenang dari Ancol umum', 'Siluet sunset di pantai, look Golden romantis', 'Masuk Ancol tetap bayar tiket gerbang'],
+['pik2-eropa', 'Kota Belanda & Lands End PIK 2', 'Tangerang', 'Malam & view', 'sab min', 1, 'Rp0–100rb', 'Kawasan bergaya Eropa dan ujung pantai PIK 2', 'Walking shot berdua, blue hour', 'Macet akhir pekan sore'],
+['birds-park', 'Birds Park & Fauna Land Ancol', 'Jakarta Utara', 'Alam & piknik', 'sab min', 2, 'Rp100–200rb', 'Kasih makan burung dan hewan; seru dan lucu', 'Slow-mo burung terbang, close-up reaksi', 'Cek harga tiket terbaru'],
+['sarinah-skydeck', 'Sarinah Skydeck (Thamrin)', 'Jakarta Pusat', 'Malam & view', 'jum sab min', 1, 'Rp0–100rb', 'Rooftop dengan view Thamrin, dekat rumah', 'Hyperlapse lalu lintas Thamrin, SuperNight', 'Naik MRT Bundaran HI atau TJ'],
+['stamp-stasiun', 'Koleksi stempel stasiun MRT & KRL', 'Jakarta Pusat', 'Main & aktivitas', 'sab min', 1, 'Rp10–30rb (tiket)', 'Ide seru dari Threads: naik kereta dan kumpulkan cap tiap stasiun', 'Montage cepat stempel per stasiun', 'Minggu pagi kereta lebih lega'],
+['museum-bi', 'Museum Bank Indonesia (Kota Tua)', 'Jakarta Barat', 'Seni & budaya', 'sab min', 1, 'Rp5rb', 'Museum yang rapi dan adem, sering disebut underrated', 'Interior kaca patri, gimbal pelan', 'Tutup Senin'],
+['kelapa-gading-food', 'Kuliner Kelapa Gading', 'Jakarta Utara', 'Makan', 'jum sab min', 2, 'Rp75–200rb', 'Pusat kuliner Chinese-Indonesia (termasuk non-halal) yang direkomendasikan di Threads', 'Seri "coba 3 tempat makan", close-up makanan', 'Cek label halal/non-halal'],
+['menteng-heritage', 'Taman Suropati & gereja tua Menteng', 'Jakarta Pusat', 'Seni & budaya', 'sab min', 1, 'Gratis', 'Taman rindang dan bangunan bersejarah di Menteng, dekat rumah', 'Walking shot pepohonan, look Film potret hangat', 'Hormati jam ibadah'],
+['katedral-istiqlal', 'Katedral & Istiqlal', 'Jakarta Pusat', 'Seni & budaya', 'sab min', 1, 'Gratis', 'Dua bangunan ikonik yang berhadapan; ada tur dalam', 'Wide shot simetris, minta izin sebelum merekam di dalam', 'Pakaian sopan'],
+['aeon-ferris', 'Bianglala AEON Jakarta Garden City', 'Jakarta Timur', 'Malam & view', 'jum sab min', 2, 'Rp50–100rb + makan', 'Naik bianglala lalu makan di mal Jepang', 'Timelapse dari dalam kabin, SuperNight', 'Naik saat matahari terbenam'],
+['satria-mandala', 'Piknik Museum Satria Mandala', 'Jakarta Selatan', 'Alam & piknik', 'sab min', 1, 'Rp5–20rb', 'Halaman luas dengan pesawat dan tank: piknik yang beda', 'Wide shot dengan pesawat tua, golden hour', 'Cek jam buka']
+);
+Object.assign(DTRAVEL, {
+'private-movie': ['mobil', 35, 30000, 'gem', 'Jauh dari rumah; gabung dengan kuliner Gading Serpong'],
+'moja-skate': ['kereta', 8, 0, '', ''],
+'walking-tour': ['kereta', 6, 0, 'gem', ''],
+'kota-tua-adams': ['kereta', 11, 0, 'klasik', 'Panas di siang hari'],
+'acaraki': ['kereta', 11, 0, 'gem', ''],
+'boardgame': ['motor', 12, 0, '', ''],
+'jakbar-activity': ['motor', 13, 0, '', ''],
+'membatik': ['motor', 9, 0, 'gem', ''],
+'waduk-ria-rio': ['motor', 5, 0, 'gem', ''],
+'walking-drums': ['mobil', 12, 0, '', ''],
+'pik2-eropa': ['mobil', 30, 30000, 'ramai', 'Macet dan parkir penuh saat akhir pekan sore'],
+'birds-park': ['mobil', 12, 0, '', ''],
+'sarinah-skydeck': ['kereta', 6, 0, '', ''],
+'stamp-stasiun': ['kereta', 5, 0, 'gem', ''],
+'museum-bi': ['kereta', 11, 0, 'gem', ''],
+'kelapa-gading-food': ['motor', 9, 0, '', ''],
+'menteng-heritage': ['motor', 4, 0, '', ''],
+'katedral-istiqlal': ['kereta', 6, 0, 'klasik', ''],
+'aeon-ferris': ['motor', 15, 0, '', ''],
+'satria-mandala': ['motor', 10, 0, 'gem', '']
+});
+
+/* Facebook (Des 2026): postingan dengan >1rb reaksi & 145 share */
+DATES.push(['atme', 'Atme Coffee (Menara Astra, Sudirman)', 'Jakarta Pusat', 'Malam & view', 'jum sab min', 1, 'Kopi mulai ±Rp20rb', 'Ngopi murah dengan view gedung dan lampu kota Sudirman; postingannya dibagikan ratusan kali di Facebook', 'Blue hour di area outdoor, SuperNight, siluet berdua', 'Datang menjelang magrib supaya dapat sunset dan lampu kota']);
+DTRAVEL['atme'] = ['kereta', 8, 0, 'gem', 'Ramai saat malam akhir pekan; area outdoor terbatas'];
