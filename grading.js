@@ -129,8 +129,8 @@ function sceneData(kind) {
 const CH = [
   { id: 'normal', t: 'Dari pucat ke normal', lv: 'Pemula', scene: 'pantai', start: 'log', T: { con: 1.08, sat: 1.1 },
     brief: 'Rekaman D-Log M memang pucat dan abu-abu. Kembalikan ke warna normal seperti yang dilihat mata.',
-    hint: 'Nyalakan Color Space Transform dulu, lalu tambah sedikit Contrast dan Saturation.',
-    steps: ['Color page, pilih node 01', 'Effects → cari "Color Space Transform", seret ke node 01', 'Input Color Space: DJI D-Gamut · Input Gamma: DJI D-Log M', 'Output Color Space: Rec.709 · Output Gamma: Gamma 2.4 (atau Rec.709-A agar sama dengan layar Mac)', 'Tambah node baru (Option+S): Contrast 1.080, Saturation 55'],
+    hint: 'Nyalakan konversi D-Log M → Rec.709 dulu (langkah 1), lalu tambah sedikit Contrast dan Saturation.',
+    steps: ['Unduh LUT resmi "D-Log M to Rec.709" untuk Osmo Action 5 Pro dari dji.com/downloads', 'Project Settings → Color Management → Lookup Tables → Open LUT Folder, salin LUT ke sana, klik Update Lists', 'Color page: klik kanan node 01 → LUT → pilih LUT DJI tadi', 'Jangan pakai Color Space Transform: di DaVinci 21 daftarnya hanya punya DJI D-Log dan D-Log2, tidak ada D-Log M', 'Tambah node baru (Option+S): Contrast 1.080, Saturation 55'],
     shoot: { what: 'Klip 10 detik pemandangan terang yang lengkap: langit, kulit, dan barang berwarna (payung, baju, tikar)', where: [['ide', 'pik2-pantai'], ['ide', 'ancol'], ['ide', 'monas']], set: 'D-Log M 10-bit · 4K 30fps · ISO 100 · shutter 1/60 (pakai filter ND saat siang) · WB manual 5600K' } },
   { id: 'expo', t: 'Selamatkan yang kegelapan', lv: 'Pemula', scene: 'pantai', start: { off: -0.12, con: 0.95 }, ans: { off: 0.114, con: 1.053 },
     brief: 'Kamera salah eksposur karena orangnya membelakangi matahari: semuanya terlalu gelap.',
@@ -144,13 +144,13 @@ const CH = [
     shoot: { what: 'Close-up wajah pacar atau teman di bawah pohon rindang, lalu di tempat terbuka. Bandingkan warnanya', where: [['ide', 'tebet-eco'], ['ide', 'gbk'], ['ide', 'krb']], set: 'Warna Normal · WB Auto (sengaja, supaya ada salah warna) · 4K 30fps · lalu ulangi dengan WB 5600K' } },
   { id: 'golden', t: 'Golden hour romantis', lv: 'Menengah', scene: 'pantai', start: 'log', T: { temp: 0.3, con: 1.1, sat: 1.15, gain: [-0.15, 0.25, 0.02] },
     brief: 'Bikin sunset lebih hangat dan romantis, cocok untuk video date.',
-    hint: 'CST dulu. Lalu Temp ke hangat, dot Gain ke arah oranye, Saturation naik sedikit.',
-    steps: ['Node 01: Color Space Transform (D-Log M → Rec.709)', 'Node 02: Temp sekitar +600, Contrast 1.100', 'Gain wheel: geser dot sedikit ke oranye', 'Saturation 57', 'Cek di vectorscope: kulit tetap dekat garis skin tone'],
+    hint: 'Konversi D-Log M dulu. Lalu Temp ke hangat, dot Gain ke arah oranye, Saturation naik sedikit.',
+    steps: ['Node 01: LUT DJI D-Log M → Rec.709', 'Node 02: Temp sekitar +600, Contrast 1.100', 'Gain wheel: geser dot sedikit ke oranye', 'Saturation 57', 'Cek di vectorscope: kulit tetap dekat garis skin tone'],
     shoot: { what: 'Jalan berdua menghadap sunset: siluet, lalu wajah yang kena cahaya samping', where: [['ide', 'pik2-pantai'], ['ide', 'sunda-kelapa'], ['date', 'cove-pik']], set: 'D-Log M · 4K 30fps, atau 60fps untuk slow-mo · ISO 100–200 · WB 5600K · mulai 20 menit sebelum matahari terbenam' } },
   { id: 'teal', t: 'Teal & orange blockbuster', lv: 'Lanjut', scene: 'pantai', start: 'log', T: { con: 1.15, piv: 0.4, sat: 1.15, lift: [0.35, -0.25, -0.02], gain: [-0.3, 0.25, 0.03] },
     brief: 'Look film superhero: bayangan teal, bagian terang oranye.',
     hint: 'Dot Lift ke arah biru-cyan, dot Gain ke arah oranye. Contrast lebih tinggi, Pivot sedikit diturunkan.',
-    steps: ['Node 01: CST', 'Node 02: Contrast 1.150, Pivot 0.400', 'Lift wheel: geser dot ke teal', 'Gain wheel: geser dot ke oranye', 'Saturation 58, kulit tetap di garis skin tone'],
+    steps: ['Node 01: LUT DJI D-Log M → Rec.709', 'Node 02: Contrast 1.150, Pivot 0.400', 'Lift wheel: geser dot ke teal', 'Gain wheel: geser dot ke oranye', 'Saturation 58, kulit tetap di garis skin tone'],
     shoot: { what: 'Kota siang yang megah: gedung kaca, langit biru, orang berjalan memakai baju warna hangat', where: [['ide', 'dukuh-atas'], ['ide', 'senopati'], ['ide', 'jpo-phinisi']], set: 'D-Log M · 4K 25fps (kesan film) · shutter 1/50 · filter ND · gerakan pelan dengan Horizon Steady' } },
   { id: 'malam', t: 'Malam yang kuning kotor', lv: 'Menengah', scene: 'kota', start: { off: 0.06, sat: 0.8, temp: 0.25 }, ans: { off: -0.06, sat: 1.25, temp: -0.25 },
     brief: 'Lampu jalan oranye membuat semua kekuningan dan hitamnya jadi abu-abu.',
@@ -159,23 +159,23 @@ const CH = [
     shoot: { what: 'Jalan di bawah lampu jalan oranye lalu di depan lampu toko putih. Bandingkan warnanya', where: [['ide', 'pecenongan'], ['ide', 'petak-9'], ['ide', 'kota-tua']], set: 'Warna Normal · WB Auto (sengaja) · 4K 30fps · ISO auto maksimal 3200' } },
   { id: 'neon', t: 'Malam neon', lv: 'Lanjut', scene: 'kota', start: 'log', T: { con: 1.12, sat: 1.25, lift: [0.3, 0.15, -0.02], temp: -0.15, tint: 0.15 },
     brief: 'Malam kota bergaya cyberpunk: bayangan biru-ungu, neon pekat.',
-    hint: 'CST, lalu dot Lift ke biru-ungu, Temp sedikit dingin, Tint ke magenta, Saturation tinggi.',
-    steps: ['Node 01: CST', 'Node 02: Contrast 1.120, master Lift sedikit turun', 'Lift wheel: dot ke biru-ungu', 'Temp sedikit dingin, Tint sedikit magenta', 'Saturation 62; jaga neon tidak pecah (lihat Parade)'],
+    hint: 'Konversi D-Log M, lalu dot Lift ke biru-ungu, Temp sedikit dingin, Tint ke magenta, Saturation tinggi.',
+    steps: ['Node 01: LUT DJI D-Log M → Rec.709', 'Node 02: Contrast 1.120, master Lift sedikit turun', 'Lift wheel: dot ke biru-ungu', 'Temp sedikit dingin, Tint sedikit magenta', 'Saturation 62; jaga neon tidak pecah (lihat Parade)'],
     shoot: { what: 'Jalan malam di depan neon atau lampu toko, wajah kena cahaya neon dari samping', where: [['ide', 'melawai'], ['ide', 'blok-m'], ['ide', 'pecenongan']], set: 'D-Log M dengan ISO maksimal 1600 · 4K 30fps · shutter 1/60 · WB 4300K · kalau terlalu gelap pakai SuperNight (warna Normal)' } },
   { id: 'vintage', t: 'Kenangan vintage', lv: 'Menengah', scene: 'pantai', start: 'log', T: { con: 0.92, sat: 0.75, lift: [-0.1, 0.15, 0.06], gain: [-0.12, 0.08, -0.02], temp: 0.15 },
     brief: 'Seperti foto film lama: hitam agak pudar, warna lembut dan hangat.',
     hint: 'Naikkan master Lift (hitam pudar), dot Lift ke kuning, Saturation dan Contrast turun sedikit.',
-    steps: ['Node 01: CST', 'Node 02: master Lift +0.06, dot Lift ke kuning-oranye', 'Contrast 0.920, Saturation 38', 'Temp sedikit hangat', 'Effects → Film Grain halus'],
+    steps: ['Node 01: LUT DJI D-Log M → Rec.709', 'Node 02: master Lift +0.06, dot Lift ke kuning-oranye', 'Contrast 0.920, Saturation 38', 'Temp sedikit hangat', 'Effects → Film Grain halus'],
     shoot: { what: 'Bangunan tua, sepeda ontel, pasar lama: banyak shot diam', where: [['ide', 'kota-tua'], ['ide', 'pasar-baru'], ['ide', 'suryakencana']], set: 'D-Log M · 4K 25fps · shutter 1/50 · tripod mini untuk shot diam' } },
   { id: 'bw', t: 'Hitam-putih dramatis', lv: 'Pemula', scene: 'kota', start: 'log', T: { sat: 0, con: 1.3, piv: 0.4 },
     brief: 'Ubah malam kota jadi hitam-putih yang tegas.',
-    hint: 'CST, Saturation 0, lalu Contrast tinggi.',
-    steps: ['Node 01: CST', 'Node 02: Saturation 0', 'Contrast 1.300, Pivot 0.400', 'Cek waveform: ada hitam pekat dan putih terang'],
+    hint: 'Konversi D-Log M, Saturation 0, lalu Contrast tinggi.',
+    steps: ['Node 01: LUT DJI D-Log M → Rec.709', 'Node 02: Saturation 0', 'Contrast 1.300, Pivot 0.400', 'Cek waveform: ada hitam pekat dan putih terang'],
     shoot: { what: 'Siluet orang, bayangan tajam, atau hujan di kota', where: [['ide', 'hujan'], ['ide', 'istiqlal-katedral'], ['ide', 'lap-banteng']], set: 'D-Log M · 4K 30fps · cari cahaya keras dan bayangan panjang' } },
   { id: 'bebas', t: 'Bebas (pakai fotomu)', lv: 'Bebas', scene: 'pantai', start: 'log', T: null,
     brief: 'Tanpa skor. Unggah frame dari footage-mu sendiri lalu grading sesukamu.',
     hint: 'Di DaVinci: klik kanan viewer → Grab Still, lalu klik kanan still di Gallery → Export. Atau screenshot layar saja.',
-    steps: ['Unggah frame dengan tombol di bawah', 'Kalau frame-nya D-Log M: nyalakan CST', 'Cek waveform dan vectorscope sambil menggeser', 'Salin angka-angkanya ke DaVinci'],
+    steps: ['Unggah frame dengan tombol di bawah', 'Kalau frame-nya D-Log M: nyalakan konversi D-Log M', 'Cek waveform dan vectorscope sambil menggeser', 'Salin angka-angkanya ke DaVinci'],
     shoot: { what: 'Ambil satu frame dari setiap video latihanmu di atas, lalu bandingkan hasilnya di sini', where: [['ide', 'skyline-malam'], ['ide', 'tim']], set: 'Apa saja: yang penting ada kulit, langit, dan benda berwarna' } }
 ];
 
@@ -201,7 +201,7 @@ function view() {
 </div>
 <div class="gs-panel">
 <div class="card gs-brief" id="gsBrief"></div>
-<section class="gs-group"><h3><span>1</span> Color Space Transform</h3><label class="gs-switch"><input type="checkbox" id="gsCst"><span></span><div><b>D-Log M → Rec.709</b><small>Nyalakan hanya untuk footage D-Log M</small></div></label></section>
+<section class="gs-group"><h3><span>1</span> Konversi D-Log M (LUT DJI)</h3><label class="gs-switch"><input type="checkbox" id="gsCst"><span></span><div><b>D-Log M → Rec.709</b><small>Di DaVinci: LUT resmi DJI di node pertama. Nyalakan hanya untuk footage D-Log M</small></div></label></section>
 <section class="gs-group"><h3><span>2</span> Primaries · Color Wheels</h3><p class="mute small">Geser titik di lingkaran untuk memberi warna. Ketuk dua kali untuk reset.</p><div class="gs-wheels">${WH.map(w => `<div class="gs-wh"><b>${w[0] === 'gam' ? 'Gamma' : w[1]} <small>${w[2]}</small></b><div class="gs-pad" data-w="${w[0]}" tabindex="0" role="slider" aria-label="${w[1]} wheel, panah untuk menggeser"><canvas width="120" height="120"></canvas><i></i></div><input type="range" data-m="${w[0]}" min="${-w[3]}" max="${w[3]}" step="0.005" aria-label="${w[1]} master"><output id="gsV-${w[0]}"></output></div>`).join('')}</div></section>
 <section class="gs-group"><h3><span>3</span> Koreksi dasar</h3>${SL.map(s => `<label class="gs-sl"><span><b>${s[1]}</b> <small>${s[2]}</small></span><output id="gsO-${s[0]}"></output><input type="range" data-k="${s[0]}" min="${s[3]}" max="${s[4]}" step="${s[5]}" aria-label="${s[1]}"></label>`).join('')}</section>
 <div class="gs-act"><button class="abtn" id="gsReset">↺ Reset</button><button class="abtn" id="gsHint">💡 Petunjuk</button><button class="abtn" id="gsAns">👀 Lihat jawaban</button></div>
@@ -235,7 +235,7 @@ function bind() {
     $('gsTgt').hidden = !target; $('gsScoreBox').hidden = !target;
   }
   function brief() {
-    $('gsBrief').innerHTML = `<p class="eyebrow">${ch.lv}</p><h2>${ch.t}</h2><p>${ch.brief}</p>${ch.start === 'log' ? '<p class="small mute">Footage: <b>D-Log M</b> (pucat).</p>' : ch.id !== 'bebas' ? '<p class="small mute">Footage: <b>Normal</b>. Jangan nyalakan CST.</p>' : ''}<p class="gs-hinttxt" id="gsHintTxt" hidden>💡 ${ch.hint}</p>`;
+    $('gsBrief').innerHTML = `<p class="eyebrow">${ch.lv}</p><h2>${ch.t}</h2><p>${ch.brief}</p>${ch.start === 'log' ? '<p class="small mute">Footage: <b>D-Log M</b> (pucat).</p>' : ch.id !== 'bebas' ? '<p class="small mute">Footage: <b>Normal</b>. Jangan nyalakan konversi D-Log M.</p>' : ''}<p class="gs-hinttxt" id="gsHintTxt" hidden>💡 ${ch.hint}</p>`;
     $('gsSteps').innerHTML = ch.steps.map(s => `<li>${s}</li>`).join('');
     $('gsShoot').innerHTML = `<b>🎥 Ide rekaman untuk latihan ini</b><p>${ch.shoot.what}.</p><p class="small"><b>Di mana:</b> ${ch.shoot.where.map(link).filter(Boolean).join(' · ')}</p><p class="small"><b>Setelan DJI:</b> ${ch.shoot.set}</p><p class="small mute">Setelah merekam, ambil satu frame lalu unggah di bawah untuk latihan dengan footage-mu sendiri.</p>`;
     $('gsAns').hidden = !target;
@@ -289,8 +289,8 @@ function bind() {
     for (let i = 0; i < a.length; i += 16) { s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); n += 3; }
     const diff = s / n / 255, sc = Math.round(clamp(100 * (1 - diff / 0.16), 0, 100));
     tStats = tStats || stats(target); const o = stats(out), fb = [];
-    if (ch.start === 'log' && !p.cst) fb.push('Nyalakan Color Space Transform dulu (langkah 1)');
-    if (ch.start !== 'log' && p.cst) fb.push('Footage ini Normal: matikan CST');
+    if (ch.start === 'log' && !p.cst) fb.push('Nyalakan konversi D-Log M dulu (langkah 1)');
+    if (ch.start !== 'log' && p.cst) fb.push('Footage ini Normal: matikan konversi D-Log M');
     if (o.l - tStats.l > 0.035) fb.push('Terlalu terang: turunkan Offset atau Gain');
     if (o.l - tStats.l < -0.035) fb.push('Terlalu gelap: naikkan Offset atau Gain');
     if (o.sd / tStats.sd < 0.88) fb.push('Kurang kontras: naikkan Contrast');
@@ -366,5 +366,12 @@ function bind() {
   load(ch.id, true);
 }
 
-window.GradeSim = { view, bind, CH };
+function frame(kind, log, sc) {
+  sc = sc || 3; const c = document.createElement('canvas'); c.width = W * sc; c.height = H * sc; const ctx = c.getContext('2d');
+  ctx.scale(sc, sc); if (kind === 'kota') drawKota(ctx); else drawPantai(ctx); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  noise(ctx, c.width, c.height, kind === 'kota' ? 9 : 4, 11);
+  if (log) { const im = ctx.getImageData(0, 0, c.width, c.height); ctx.putImageData(toLog(im, im), 0, 0); }
+  return c;
+}
+window.GradeSim = { view, bind, CH, frame };
 })();
