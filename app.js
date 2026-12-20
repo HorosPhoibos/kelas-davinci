@@ -100,6 +100,41 @@ ${row('Footage asli', foot, 'var(--pink)')}${row('Proxy', prox, 'var(--orange)')
 <p class="small">Rumus: GB = Mb/s × detik ÷ 8 ÷ 1000. Angka "perkiraan" adalah tebakan wajar; cek bitrate file aslimu dengan ukuran ÷ durasi.</p>`;
 }
 
+
+/* lab resep look */
+const NEUTRAL = { s1: '#4f86d9', s2: '#cfe0f0', sun: '#fff2c6', m0: '#7d86a8', m1: '#4f8a6a', w1: '#a9c7e0', w2: '#4f86d9', g: '#4e7a3e', tree: '#2f5a2c', shirt: '#d9534f', skin: '#e0a682', skin2: '#c58a68', hair: '#2a1d16', cam: '#2a2a33', lens: '#8a8a95' };
+const grade = (hex, p) => {
+  let v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const l = p.l || [0, 0, 0], g = p.g || [1, 1, 1], t = p.t || 0, e = p.e || 0, con = p.c ?? 1, sat = p.s ?? 1;
+  v = v.map((x, i) => x + e);
+  v = [v[0] * (1 + t * 3), v[1], v[2] * (1 - t * 3)];
+  v = v.map((x, i) => x * g[i] + l[i] * (1 - x));
+  v = v.map(x => (x - .435) * con + .435);
+  const y = .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
+  v = v.map(x => y + (x - y) * sat);
+  return '#' + v.map(x => Math.round(Math.min(1, Math.max(0, x)) * 255).toString(16).padStart(2, '0')).join('');
+};
+const graded = p => Object.fromEntries(Object.entries(NEUTRAL).map(([key, val]) => [key, grade(val, p)]));
+const recipeCard = r => `<h3 style="margin-top:0">${r[0]} <span class="tag" style="background:#ffffff1f;color:var(--ink)">${r[1]}</span></h3><p style="margin:0 0 4px"><b>Rasa:</b> ${r[2]}</p><p style="margin:0 0 8px"><b>Pakai untuk:</b> ${r[3]}</p><ol class="steps" style="margin:0">${r[4].map(x => `<li>${x}</li>`).join('')}</ol>`;
+function labBind() {
+  if (!$('lab')) return;
+  let cur = store.get('dv-recipe', 0); if (!RECIPES[cur]) cur = 0;
+  $('lab').innerHTML = `<div class="labgrid"><div><div class="stage" id="labStage"><div class="layer" id="labA"></div><div class="layer gr" id="labB"></div><span class="lbl l1">Normal</span><span class="lbl l2" id="labName"></span><div class="line"></div><input type="range" class="split" min="0" max="100" value="50" aria-label="Geser pembanding sebelum dan sesudah"></div>
+<div class="chips" role="list">${RECIPES.map((r, i) => `<button class="chip" data-i="${i}" role="listitem"><span style="background:linear-gradient(90deg,${grade('#2b3440', r[5])},${grade('#e0a682', r[5])},${grade('#4f86d9', r[5])})"></span>${r[0]}</button>`).join('')}</div></div>
+<div class="card" id="labCard"></div></div>`;
+  $('labA').innerHTML = scene('n', NEUTRAL);
+  const show = i => {
+    cur = i; store.set('dv-recipe', i);
+    $('labB').innerHTML = scene('r' + i, graded(RECIPES[i][5]));
+    $('labName').textContent = RECIPES[i][0];
+    $('labCard').innerHTML = recipeCard(RECIPES[i]);
+    document.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+  };
+  $('lab').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) show(+b.dataset.i); });
+  show(cur);
+  if ($('recipeList')) $('recipeList').innerHTML = RECIPES.map(r => `<details><summary>${r[0]} · <span class="mute" style="font-weight:400">${r[1]}</span></summary>${recipeCard(r)}</details>`).join('');
+}
+
 /* SOP */
 function sopBind() {
   if (!$('sopGrid')) return;
@@ -125,7 +160,7 @@ function extras() {
   if ($('faq')) $('faq').innerHTML = FAQ.map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
   if ($('compare')) $('compare').innerHTML = compare();
   if ($('calcSlot')) { $('calcSlot').innerHTML = calcHTML(); $('calcSlot').addEventListener('input', calcRun); calcRun(); }
-  sopBind(); bindCompare();
+  labBind(); sopBind(); bindCompare();
   document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copy($(b.dataset.copy).textContent, b)));
 }
 const copy = async (t, b) => { const o = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Tersalin' } catch (e) { b.textContent = 'Gagal, salin manual' } setTimeout(() => b.textContent = o, 1500) };
