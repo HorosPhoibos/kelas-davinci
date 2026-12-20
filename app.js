@@ -1,0 +1,148 @@
+{
+const $ = id => document.getElementById(id);
+const app = $('app');
+const store = {
+  get(key, d) { try { return JSON.parse(localStorage.getItem(key)) ?? d } catch (e) { return d } },
+  set(key, v) { try { localStorage.setItem(key, JSON.stringify(v)) } catch (e) {} }
+};
+let done = store.get('dv-done', {});
+const lvOf = id => LEVELS.find(l => l.id === id);
+
+/* gambar perbandingan D-Log M vs grading */
+const scene = (key, p) => `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${key}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.s1}"/><stop offset="1" stop-color="${p.s2}"/></linearGradient><linearGradient id="${key}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.w1}"/><stop offset="1" stop-color="${p.w2}"/></linearGradient></defs><rect width="800" height="500" fill="url(#${key}s)"/><circle cx="560" cy="250" r="56" fill="${p.sun}"/><circle cx="560" cy="250" r="90" fill="${p.sun}" opacity=".25"/><path d="M0 300 C90 230 150 210 230 250 S380 180 470 240 S650 200 800 250 V340 H0Z" fill="${p.m0}"/><path d="M0 320 C120 270 200 280 300 300 S520 260 620 300 S760 290 800 300 V360 H0Z" fill="${p.m1}"/><rect y="330" width="800" height="70" fill="url(#${key}w)"/><path d="M0 390 C160 370 300 380 420 395 S700 380 800 388 V500 H0Z" fill="${p.g}"/><path d="M60 395 l18 -70 l18 70z M100 400 l14 -52 l14 52z" fill="${p.tree}"/><ellipse cx="250" cy="492" rx="120" ry="14" fill="#000" opacity=".25"/><path d="M150 500 C150 400 190 360 250 360 S350 400 350 500Z" fill="${p.shirt}"/><rect x="234" y="330" width="32" height="40" rx="10" fill="${p.skin2}"/><ellipse cx="250" cy="285" rx="52" ry="60" fill="${p.skin}"/><path d="M250 225 C210 225 196 255 198 282 C212 262 240 252 300 262 C300 240 285 225 250 225Z" fill="${p.hair}"/><circle cx="232" cy="290" r="5" fill="${p.hair}"/><circle cx="270" cy="290" r="5" fill="${p.hair}"/><path d="M234 318 Q251 330 268 318" stroke="${p.hair}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M330 420 C360 380 390 340 410 300" stroke="${p.shirt}" stroke-width="34" stroke-linecap="round"/><rect x="392" y="250" width="58" height="46" rx="8" fill="${p.cam}"/><circle cx="421" cy="273" r="13" fill="#111" stroke="${p.lens}" stroke-width="4"/></svg>`;
+const GRADED = { s1: '#2f63d6', s2: '#ffae6b', sun: '#ffe38a', m0: '#7b5cc9', m1: '#3f8f86', w1: '#ffb978', w2: '#2f63d6', g: '#2c6b45', tree: '#1d4a30', shirt: '#ff4f7b', skin: '#e7a77b', skin2: '#c98761', hair: '#2a1810', cam: '#2a2a33', lens: '#ff8a1e' };
+const LOG = { s1: '#8f96a6', s2: '#b9ada2', sun: '#d9d3c3', m0: '#8d889b', m1: '#76847f', w1: '#b5aca2', w2: '#8f97a6', g: '#6e786f', tree: '#5f6862', shirt: '#a98d93', skin: '#bba493', skin2: '#a8927f', hair: '#5e5752', cam: '#5a5a60', lens: '#a3958a' };
+const compare = () => `<div class="stage"><div class="layer">${scene('l', LOG)}</div><div class="layer gr">${scene('g', GRADED)}</div><span class="lbl l1">D-Log M asli</span><span class="lbl l2">Setelah grading</span><div class="line"></div><input type="range" class="split" min="0" max="100" value="50" aria-label="Geser pembanding sebelum dan sesudah"></div><p class="small">Geser garis putih: kiri rekaman D-Log M yang memang pucat, kanan setelah koreksi + look.</p>`;
+const bindCompare = () => document.querySelectorAll('.stage').forEach(st => {
+  const r = st.querySelector('.split'), g = st.querySelector('.gr'), ln = st.querySelector('.line');
+  const set = () => { g.style.clipPath = `inset(0 0 0 ${r.value}%)`; ln.style.left = r.value + '%' };
+  r.addEventListener('input', set); set();
+});
+
+/* beranda */
+function home() {
+  const total = LESSONS.length, d = LESSONS.filter(l => done[l.id]).length;
+  const next = LESSONS.find(l => !done[l.id]) || LESSONS[0];
+  return `<section class="hero">
+<div><h1>Dari nol sampai bisa dibayar untuk mengedit video</h1>
+<p class="lead">${total} kelas berurutan untuk Osmo Action 5 Pro dan DaVinci Resolve di MacBook. Setiap kelas pendek: tujuan, langkah klik demi klik dengan screenshot dari DaVinci-mu sendiri, latihan, dan hasil yang kamu dapat. Buka di HP saat senggang, atau di samping DaVinci saat praktik.</p>
+<div class="stat"><div><b>${d}/${total}</b>kelas selesai</div><div><b>5 level</b>pemula sampai freelance</div><div><b>±6 bulan</b>kalau latihan 3–4 jam/minggu</div></div>
+<p><a class="btn" href="#${next.id}">${d ? 'Lanjutkan: ' : 'Mulai: '}${next.title}</a></p></div>
+<div>${compare()}</div></section>
+<h2>Jawaban cepat untuk pertanyaanmu</h2>
+<div class="cards">
+<a class="card" style="text-decoration:none;color:inherit" href="#file"><h3>Edit dari hard disk eksternal atau Mac?</h3><p>Langsung dari drive eksternal. Mac hanya menyimpan project yang kecil. Detail + kalkulator memori di kelas File.</p></a>
+<a class="card" style="text-decoration:none;color:inherit" href="#file"><h3>1 jam video makan berapa?</h3><p>Sekitar 27–54 GB di 4K, tergantung bitrate. Hitung sendiri di kalkulator.</p></a>
+<a class="card" style="text-decoration:none;color:inherit" href="#freelance"><h3>Bisa freelance?</h3><p>Bisa. Realistisnya mulai setelah Level 3 (bulan 2–3), dan makin kuat setelah Level 4.</p></a>
+<a class="card" style="text-decoration:none;color:inherit" href="#software"><h3>Nyesel pakai DaVinci di Mac?</h3><p>Tidak. Mac Apple Silicon justru sistem paling nyaman untuk file 10-bit DJI di DaVinci.</p></a>
+</div>
+<h2>Peta belajar</h2>
+<div class="levels">${LEVELS.map(lv => `<div class="lv" style="background:${lv.color}">
+<div class="lv-head"><h2>Level ${lv.id}: ${lv.name}</h2><span class="when">${lv.when}</span></div>
+<div class="grid2"><div class="box"><b>Setelah level ini kamu bisa</b>${lv.can}</div><div class="box"><b>Karya yang dihasilkan</b>${lv.output}</div><div class="box"><b>Peluang freelance</b>${lv.job}</div></div>
+<div class="lessons">${LESSONS.map((l, i) => [l, i]).filter(([l]) => l.lv === lv.id).map(([l, i]) => `<a href="#${l.id}" class="${done[l.id] ? 'ok' : ''}"><span class="n">${done[l.id] ? '✓' : i + 1}</span><span class="t">${l.title}</span><span class="d">${l.dur}</span></a>`).join('')}</div></div>`).join('')}</div>`;
+}
+
+/* halaman kelas */
+function lesson(l) {
+  const i = LESSONS.indexOf(l), lv = lvOf(l.lv), prev = LESSONS[i - 1], next = LESSONS[i + 1];
+  return `<div class="lhead" style="background:${lv.color}"><div class="read"><div class="crumb"><a href="#beranda" style="color:inherit">Peta belajar</a> · Level ${lv.id}: ${lv.name}</div><h1>Kelas ${i + 1}: ${l.title}</h1><div class="meta"><span>${l.dur}</span><span>${done[l.id] ? 'Sudah selesai' : 'Belum selesai'}</span></div></div></div>
+<article class="read">${l.html()}
+<div class="pager">${prev ? `<a class="btn ghost" href="#${prev.id}">← ${prev.title}</a>` : '<span></span>'}
+<button class="btn ${done[l.id] ? 'done' : ''}" id="markDone">${done[l.id] ? 'Selesai ✓' : 'Tandai selesai'}</button>
+${next ? `<a class="btn ghost" href="#${next.id}">${next.title} →</a>` : '<a class="btn ghost" href="#beranda">Kembali ke peta</a>'}</div></article>`;
+}
+
+/* software */
+function software() {
+  return `<div class="read" style="max-width:1100px"><h1 style="margin-top:30px">DaVinci vs software lain</h1>
+<p class="lead mute">Untuk footage 10-bit dari Osmo di MacBook, DaVinci (yang kamu punya versi Studio-nya) adalah kombinasi paling kuat. Software lain tetap punya kegunaan; ini posisinya.</p>
+<div class="cards">${SOFTWARE.map(w => `<div class="card" style="${w[5] ? 'outline:3px solid var(--yellow)' : ''}"><h3>${w[0]}</h3><p class="small">${w[1]}</p><b>Kelebihan</b><ul>${w[2].map(x => `<li>${x}</li>`).join('')}</ul><b>Kekurangan</b><ul>${w[3].map(x => `<li>${x}</li>`).join('')}</ul><p><b style="color:var(--yellow)">Pakai kalau:</b> ${w[4]}</p></div>`).join('')}</div>
+<p class="small">Harga dalam dolar AS dari situs resmi dan liputan berita 2026; harga Indonesia bisa berbeda.</p>
+<h2>Kenapa Mac tempat terbaik untuk DaVinci</h2>
+<p class="small">Panjang bar = kenyamanan mengedit footage DJI dengan DaVinci versi gratis (penilaian berdasarkan dukungan codec, bukan benchmark).</p>
+${OS.map(o => `<div class="rbar card" style="margin:10px 0"><div class="l"><b>${o[0]}</b></div><p style="margin:4px 0">${o[2]}</p><div class="t"><i style="width:${o[1]}%;background:var(--teal)"></i></div></div>`).join('')}
+<h2>Cara memaksimalkan DaVinci di MacBook</h2>
+${steps(['RAM 16 GB cukup untuk 4K; 8 GB bisa dengan proxy. Tutup aplikasi lain saat render.', 'Media di SSD eksternal, bukan HDD piringan.', 'Settings → Project Save and Load: Live Save + Project Backups.', 'Jangan update DaVinci atau macOS di tengah project.', 'Arsip: File → Media Management, lalu export .drp.', 'DaVinci Resolve untuk iPad (chip M) untuk edit ringan saat bepergian.'])}
+<h2>Kombinasi yang dipakai kreator</h2>
+${cards([['DaVinci + CapCut', '<p>Edit & grading di DaVinci, CapCut di HP hanya untuk suara/teks tren sebelum upload.</p>'], ['DaVinci + DJI Mimo', '<p>Mimo untuk melihat dan membagikan klip mentah ke HP; edit serius di DaVinci.</p>'], ['Pindah ke Premiere nanti?', '<p>Konsepnya sama persis (timeline, J/L cut, scopes, LUT, loudness). Yang berbeda hanya letak tombol.</p>']])}</div>`;
+}
+
+/* kalkulator memori */
+const PRESETS = [['4K 60–120 fps, bitrate High (±120 Mb/s, maksimum kamera)', 120], ['4K 30 fps High (±100 Mb/s, perkiraan)', 100], ['4K 30 fps (±60 Mb/s, terukur reviewer)', 60], ['2.7K / 1080p (±40 Mb/s, perkiraan)', 40], ['Isi bitrate sendiri', 0]];
+function calcHTML() {
+  const v = store.get('dv-calc', { h: 1, p: 1, m: 100, prox: 1, em: 10, eb: 45, free: 200 });
+  return `<div class="card"><div class="calc"><div>
+<label for="cH">Durasi rekaman (jam)</label><input id="cH" type="number" min="0" step="0.25" value="${v.h}">
+<label for="cP">Setting kamera</label><select id="cP">${PRESETS.map((p, i) => `<option value="${i}" ${i == v.p ? 'selected' : ''}>${p[0]}</option>`).join('')}</select>
+<label for="cM">Bitrate sendiri (Mb/s)</label><input id="cM" type="number" min="1" value="${v.m}">
+<label for="cX">Proxy</label><select id="cX"><option value="0" ${v.prox == 0 ? 'selected' : ''}>Tidak pakai proxy</option><option value="1" ${v.prox == 1 ? 'selected' : ''}>ProRes Proxy 1080p (±45 Mb/s)</option><option value="2" ${v.prox == 2 ? 'selected' : ''}>H.265 1080p (±10 Mb/s, perkiraan)</option></select>
+<label for="cE">Durasi video jadi (menit) & bitrate export (Mb/s)</label><div style="display:flex;gap:8px"><input id="cE" type="number" min="0" value="${v.em}"><input id="cB" type="number" min="1" value="${v.eb}" aria-label="Bitrate export"></div>
+<label for="cF">Sisa ruang Mac (GB)</label><input id="cF" type="number" min="1" value="${v.free}">
+</div><div id="cOut"></div></div></div>`;
+}
+function calcRun() {
+  if (!$('cH')) return;
+  const num = id => Math.max(0, parseFloat($(id).value) || 0);
+  const h = num('cH'), p = +$('cP').value, mb = p === PRESETS.length - 1 ? num('cM') : PRESETS[p][1];
+  $('cM').disabled = p !== PRESETS.length - 1;
+  const gb = (mbps, hours) => mbps * hours * 3600 / 8 / 1000;
+  const foot = gb(mb, h), prox = gb([0, 45, 10][+$('cX').value], h), cache = foot * 0.15, exp = gb(num('cB'), num('cE') / 60);
+  const total = foot + prox + cache + exp, free = num('cF') || 1;
+  store.set('dv-calc', { h, p, m: num('cM'), prox: +$('cX').value, em: num('cE'), eb: num('cB'), free });
+  const f = x => x < 10 ? x.toFixed(1) : Math.round(x);
+  const row = (name, val, col) => `<div class="rbar"><div class="l"><span>${name}</span><b>${f(val)} GB</b></div><div class="t"><i style="width:${Math.min(100, val / Math.max(total, 1) * 100)}%;background:${col}"></i></div></div>`;
+  const pct = total / free * 100;
+  $('cOut').innerHTML = `<div class="big">${f(total)} GB</div><p class="small" style="margin-top:4px">total satu project (${f(foot / Math.max(h, .01))} GB per jam footage)</p>
+${row('Footage asli', foot, 'var(--pink)')}${row('Proxy', prox, 'var(--orange)')}${row('Cadangan cache (±15%)', cache, 'var(--violet)')}${row('Video jadi', exp, 'var(--teal)')}
+<div class="rbar" style="margin-top:16px"><div class="l"><span>Kalau semua disimpan di Mac</span><b>${Math.round(pct)}% dari ${free} GB</b></div><div class="t"><i style="width:${Math.min(100, pct)}%;background:${pct > 60 ? 'var(--red)' : 'var(--yellow)'}"></i></div></div>
+<p>${pct > 60 ? '<b style="color:#ff9c94">Terlalu besar untuk Mac.</b> Simpan footage, cache, dan proxy di drive eksternal.' : pct > 25 ? '<b style="color:var(--yellow)">Muat, tapi memakan banyak ruang.</b> Tetap simpan footage di drive eksternal; Mac boleh menyimpan proxy saja kalau drive-mu HDD.' : '<b style="color:var(--teal)">Kecil.</b> Tetap biasakan footage di drive eksternal supaya Mac lega.'}</p>
+<p class="small">Rumus: GB = Mb/s × detik ÷ 8 ÷ 1000. Angka "perkiraan" adalah tebakan wajar; cek bitrate file aslimu dengan ukuran ÷ durasi.</p>`;
+}
+
+/* SOP */
+function sopBind() {
+  if (!$('sopGrid')) return;
+  let st = store.get('davinci-vlog-sop-v1', {});
+  const total = SOP.reduce((n, s) => n + s[1].length, 0);
+  $('sopGrid').innerHTML = SOP.map((s, si) => `<div class="card"><h3>${s[0]}</h3>${s[1].map((t, ti) => `<label><input type="checkbox" id="sop-${si}-${ti}" ${st[si + '-' + ti] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`).join('');
+  const upd = () => { const d = Object.keys(st).length; $('ptxt').textContent = `${d} dari ${total} langkah selesai`; };
+  $('sopGrid').addEventListener('change', e => { const m = e.target.id.match(/^sop-(\d+)-(\d+)$/); if (!m) return; const key = m[1] + '-' + m[2]; if (e.target.checked) st[key] = 1; else delete st[key]; store.set('davinci-vlog-sop-v1', st); upd(); });
+  $('reset').addEventListener('click', () => { st = {}; store.set('davinci-vlog-sop-v1', st); document.querySelectorAll('#sopGrid input').forEach(i => i.checked = false); upd(); });
+  $('copySop').addEventListener('click', e => copy(SOP.map(s => s[0] + '\n' + s[1].map(t => '[ ] ' + t).join('\n')).join('\n\n'), e.currentTarget));
+  upd();
+}
+
+/* isi tambahan di dalam kelas */
+function extras() {
+  const bars = (arr) => `<div style="display:flex;height:44px;border-radius:10px;overflow:hidden">${arr.map(a => `<span style="flex:${a[1]};background:${a[2]};color:#15111f;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;overflow:hidden">${a[1] >= 8 ? a[0] : ''}</span>`).join('')}</div><ol style="font-size:15.5px;margin:12px 0 0;padding-left:1.3em">${arr.map(a => `<li><b>${a[0]}</b> <span class="mute">(${a[3]})</span>: ${a[4]}</li>`).join('')}</ol>`;
+  if ($('s1')) $('s1').innerHTML = bars(STRUCT1);
+  if ($('s2')) $('s2').innerHTML = bars(STRUCT2);
+  if ($('murch')) $('murch').innerHTML = MURCH.map(m => `<div class="murch"><span>${m[0]}</span><span><i style="width:${m[1] / 51 * 100}%"></i></span><b>${m[1]}%</b></div>`).join('') + '<p style="margin:10px 0 0">Kalau dua take bersaing, pilih yang ekspresinya lebih kuat walaupun detailnya tidak nyambung.</p>';
+  if ($('papers')) $('papers').innerHTML = PAPERS.map(p => `<li style="margin:8px 0"><b>${p[0]}</b>: ${p[1]} <span class="small">(${p[2]})</span></li>`).join('');
+  if ($('looksGrid')) $('looksGrid').innerHTML = LOOKS.map(l => `<div class="card" style="padding:0;overflow:hidden"><div style="display:flex;height:70px">${l[1].map(x => `<span style="flex:1;background:${x}"></span>`).join('')}</div><div style="padding:12px 18px 16px"><h3 style="margin:0 0 4px">${l[0]}</h3><p style="margin:0;font-size:15px">${l[2]}</p></div></div>`).join('');
+  if ($('books')) $('books').innerHTML = BOOKS.map(b => `<div class="card"><h3>${b[0]}</h3><p class="small" style="margin:0 0 6px">${b[1]}</p><p style="margin:0">${b[2]}</p></div>`).join('');
+  if ($('faq')) $('faq').innerHTML = FAQ.map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+  if ($('compare')) $('compare').innerHTML = compare();
+  if ($('calcSlot')) { $('calcSlot').innerHTML = calcHTML(); $('calcSlot').addEventListener('input', calcRun); calcRun(); }
+  sopBind(); bindCompare();
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copy($(b.dataset.copy).textContent, b)));
+}
+const copy = async (t, b) => { const o = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Tersalin' } catch (e) { b.textContent = 'Gagal, salin manual' } setTimeout(() => b.textContent = o, 1500) };
+
+/* router */
+function render() {
+  const h = location.hash.slice(1) || 'beranda';
+  const l = LESSONS.find(x => x.id === h);
+  app.innerHTML = l ? lesson(l) : h === 'software' ? software() : home();
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + h));
+  $('prog').style.width = (LESSONS.filter(x => done[x.id]).length / LESSONS.length * 100) + '%';
+  document.title = l ? `Kelas ${LESSONS.indexOf(l) + 1}: ${l.title}` : 'Kelas edit video DaVinci';
+  extras();
+  const md = $('markDone');
+  if (md) md.addEventListener('click', () => { if (done[l.id]) delete done[l.id]; else done[l.id] = 1; store.set('dv-done', done); const y = scrollY; render(); scrollTo(0, y); });
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', render);
+render();
+}

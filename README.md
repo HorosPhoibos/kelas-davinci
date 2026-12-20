@@ -1,0 +1,9 @@
+# Kelas edit video DaVinci
+
+Kursus pribadi (bahasa Indonesia) untuk belajar edit video dari DJI Osmo Action 5 Pro di DaVinci Resolve 21, dari pemula sampai freelance.
+
+- `index.html`: kerangka halaman
+- `lessons.js`: isi semua kelas. Tambah atau ubah kelas di sini.
+- `app.js`: navigasi, progres, kalkulator memori, SOP
+- `style.css`: tampilan
+- `img/`: screenshot DaVinci (wajah & path disamarkan)
