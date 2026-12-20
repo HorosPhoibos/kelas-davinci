@@ -34,6 +34,7 @@ function home() {
 <a class="card" style="text-decoration:none;color:inherit" href="#file"><h3>Edit dari hard disk eksternal atau Mac?</h3><p>Langsung dari drive eksternal. Mac hanya menyimpan project yang kecil. Detail + kalkulator memori di kelas File.</p></a>
 <a class="card" style="text-decoration:none;color:inherit" href="#file"><h3>1 jam video makan berapa?</h3><p>Sekitar 27–54 GB di 4K, tergantung bitrate. Hitung sendiri di kalkulator.</p></a>
 <a class="card" style="text-decoration:none;color:inherit" href="#freelance"><h3>Bisa freelance?</h3><p>Bisa. Realistisnya mulai setelah Level 3 (bulan 2–3), dan makin kuat setelah Level 4.</p></a>
+<a class="card" style="text-decoration:none;color:inherit" href="#ide"><h3>Mau rekam di mana?</h3><p>${PLACES.length} tempat di Jabodetabek + ide konten, bisa dicentang dan dikirim ke WA/Telegram.</p></a>
 <a class="card" style="text-decoration:none;color:inherit" href="#software"><h3>Nyesel pakai DaVinci di Mac?</h3><p>Tidak. Mac Apple Silicon justru sistem paling nyaman untuk file 10-bit DJI di DaVinci.</p></a>
 </div>
 <h2>Peta belajar</h2>
@@ -160,19 +161,94 @@ function extras() {
   if ($('faq')) $('faq').innerHTML = FAQ.map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
   if ($('compare')) $('compare').innerHTML = compare();
   if ($('calcSlot')) { $('calcSlot').innerHTML = calcHTML(); $('calcSlot').addEventListener('input', calcRun); calcRun(); }
-  labBind(); sopBind(); bindCompare();
+  labBind(); ideBind(); sopBind(); bindCompare();
   document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copy($(b.dataset.copy).textContent, b)));
 }
 const copy = async (t, b) => { const o = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Tersalin' } catch (e) { b.textContent = 'Gagal, salin manual' } setTimeout(() => b.textContent = o, 1500) };
+
+
+/* watchlist tempat Jabodetabek */
+let wl = store.get('dv-places', {});            // id -> 'done' | 'want'
+let wf = Object.assign({ a: 'Semua', c: 'Semua', st: 'semua', q: '', m: 'semua' }, store.get('dv-places-f', {}));
+const modeName = m => (MODES.find(x => x[0] === m) || [m, m])[1];
+const enc = encodeURIComponent;
+const mapUrl = pl => 'https://www.google.com/maps/search/?api=1&query=' + enc(pl[1] + ', ' + pl[2]);
+const placeText = pl => `📍 ${pl[1]} (${pl[2]})\n⭐ ${WHY[pl[0]][0]}\n🧭 ${WHY[pl[0]][1].split(' ').map(modeName).join(', ')}: ${WHY[pl[0]][2]}\n⏰ ${pl[4]}\n🎬 ${pl[5]}\n⚙️ ${pl[6]}\n💡 ${pl[7]}\n🗺️ ${mapUrl(pl)}`;
+const waUrl = t => 'https://wa.me/?text=' + enc(t);
+const tgUrl = t => 'https://t.me/share/url?url=' + enc(location.href.split('#')[0] + '#ide') + '&text=' + enc(t);
+const listText = arr => '🎥 Watchlist rekaman Jabodetabek\n\n' + arr.map((pl, i) => `${i + 1}. ${pl[1]} (${pl[2]}) · ${pl[4]}`).join('\n');
+function ide() {
+  const opt = (arr, v) => ['Semua', ...arr].map(x => `<option${x === v ? ' selected' : ''}>${x}</option>`).join('');
+  return `<div class="read" style="max-width:1100px"><h1 style="margin-top:30px">Ide rekaman Jabodetabek</h1>
+<p>${PLACES.length} tempat dan ${IDEAS.length} ide konten, Jakarta dulu lalu Bogor, Depok, Tangerang, Bekasi, dan Kepulauan Seribu. Tandai <b>Sudah</b> kalau pernah ke sana, <b>Mau</b> untuk watchlist. Kirim ke WhatsApp atau Telegram supaya tidak lupa.</p>
+<div class="cards" id="wlStats"></div>
+<div class="filters">
+<label>Wilayah<select id="fA">${opt(AREAS, wf.a)}</select></label>
+<label>Jenis<select id="fC">${opt(CATS, wf.c)}</select></label>
+<label>Status<select id="fS">${[['semua', 'Semua'], ['want', 'Watchlist (Mau)'], ['todo', 'Belum pernah'], ['done', 'Sudah pernah']].map(([v, t]) => `<option value="${v}"${v === wf.st ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+<label>Cara pergi<select id="fM">${[['semua', 'Semua'], ...MODES].map(([v, t]) => `<option value="${v}"${v === wf.m ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+<label>Cari<input id="fQ" type="search" placeholder="mis. sunset, kuliner" value="${wf.q.replace(/"/g, '&quot;')}"></label>
+</div>
+<div class="sendbar"><button class="btn" id="rand">🎲 Acak 1 tempat</button><a class="btn wa" id="sendWA" target="_blank" rel="noopener">Kirim watchlist ke WhatsApp</a><a class="btn tg" id="sendTG" target="_blank" rel="noopener">Kirim ke Telegram</a><button class="btn" id="copyWL">Salin daftar</button></div>
+<p class="small mute" id="sendNote"></p>
+<div class="places" id="places"></div>
+<h2>Pasang Osmo di mana? Ide per kendaraan</h2>
+<p>Cara pasang kamera dan setting yang cocok saat jalan kaki, naik sepeda lipat, motor, mobil, kereta, atau kapal.</p>
+<div class="places">${MOUNTS.map(m => `<article class="place"><div class="ptop"><span class="tag">${modeName(m[0])}</span></div><h3>${m[1]}</h3><p><b>Pasang:</b> ${m[2]}</p><p><b>Setting:</b> ${m[3]}</p><p><b>Ide shot:</b> ${m[4]}</p><p class="mute">⚠️ ${m[5]}</p></article>`).join('')}</div>
+<h2>${IDEAS.length} ide format konten</h2>
+<p>Gabungkan dengan tempat di atas. Centang ide yang sudah kamu buat.</p>
+<div class="places" id="ideas"></div>
+${tip('Sebelum merekam:', 'cek jam buka dan aturan tempat terbaru (bisa berubah), minta izin sebelum merekam orang dari dekat, hormati tempat ibadah, dan jangan memakai drone tanpa izin. Osmo Action aman dipakai handheld hampir di mana saja, tapi beberapa museum, mal, dan stasiun melarang tripod.', 'warn')}
+<p class="small mute">Centang tersimpan di browser HP/laptop yang kamu pakai, tidak tersinkron otomatis antar perangkat.</p></div>`;
+}
+function ideBind() {
+  if (!$('places')) return;
+  const draw = () => {
+    store.set('dv-places-f', wf); store.set('dv-places', wl);
+    const q = wf.q.trim().toLowerCase();
+    const list = PLACES.filter(pl => (wf.a === 'Semua' || pl[2] === wf.a) && (wf.c === 'Semua' || pl[3] === wf.c)
+      && (wf.st === 'semua' || (wf.st === 'todo' ? wl[pl[0]] !== 'done' : wl[pl[0]] === wf.st))
+      && (wf.m === 'semua' || WHY[pl[0]][1].split(' ').includes(wf.m))
+      && (!q || (pl.slice(1).join(' ') + WHY[pl[0]].join(' ')).toLowerCase().includes(q)));
+    const nDone = PLACES.filter(pl => wl[pl[0]] === 'done').length, nWant = PLACES.filter(pl => wl[pl[0]] === 'want').length;
+    $('wlStats').innerHTML = `<div class="card"><div class="big">${nDone}/${PLACES.length}</div>sudah dikunjungi</div><div class="card"><div class="big">${nWant}</div>di watchlist</div><div class="card"><div class="big">${list.length}</div>tampil sesuai filter</div>`;
+    $('places').innerHTML = list.length ? list.map(pl => `<article class="place${wl[pl[0]] === 'done' ? ' isdone' : ''}" data-id="${pl[0]}"><div class="ptop"><span class="tag">${pl[2]}</span><span class="tag t2">${pl[3]}</span></div><h3>${pl[1]}</h3>
+<p class="why">⭐ ${WHY[pl[0]][0]}</p><div class="modes">${WHY[pl[0]][1].split(' ').map(m => `<span>${modeName(m)}</span>`).join('')}</div><p><b>Cara ke sana:</b> ${WHY[pl[0]][2]}</p>
+<p><b>Waktu terbaik:</b> ${pl[4]}</p><p><b>Ide shot:</b> ${pl[5]}</p><p><b>Setting DJI:</b> ${pl[6]}</p><p class="mute">💡 ${pl[7]}</p>
+<div class="pact"><button class="pbtn${wl[pl[0]] === 'done' ? ' on' : ''}" data-act="done">✓ Sudah</button><button class="pbtn${wl[pl[0]] === 'want' ? ' on' : ''}" data-act="want">★ Mau</button><a class="pbtn" href="${mapUrl(pl)}" target="_blank" rel="noopener">Maps</a><a class="pbtn" href="${waUrl(placeText(pl))}" target="_blank" rel="noopener">WA</a><a class="pbtn" href="${tgUrl(placeText(pl))}" target="_blank" rel="noopener">Telegram</a></div></article>`).join('')
+      : '<p class="mute">Tidak ada tempat yang cocok dengan filter ini.</p>';
+    const want = PLACES.filter(pl => wl[pl[0]] === 'want'), send = want.length ? want : list;
+    $('sendNote').textContent = want.length ? `Tombol kirim berisi ${want.length} tempat di watchlist-mu.` : `Watchlist masih kosong, jadi tombol kirim berisi ${Math.min(send.length, 30)} tempat yang sedang tampil.`;
+    const t = listText(send.slice(0, 30));
+    $('sendWA').href = waUrl(t); $('sendTG').href = tgUrl(t); $('copyWL').dataset.t = t;
+  };
+  const ideaDone = store.get('dv-ideas', {});
+  const drawIdeas = () => { $('ideas').innerHTML = IDEAS.map(i => `<label class="place idea${ideaDone[i[0]] ? ' isdone' : ''}"><input type="checkbox" data-i="${i[0]}"${ideaDone[i[0]] ? ' checked' : ''}><div><span class="tag">${i[2]}</span><h3>${i[1]}</h3><p>${i[3]}</p></div></label>`).join(''); };
+  $('ideas').addEventListener('change', e => { const id = e.target.dataset.i; if (!id) return; if (e.target.checked) ideaDone[id] = 1; else delete ideaDone[id]; store.set('dv-ideas', ideaDone); drawIdeas(); });
+  [['fA', 'a'], ['fC', 'c'], ['fS', 'st'], ['fM', 'm'], ['fQ', 'q']].forEach(([id, key]) => $(id).addEventListener('input', e => { wf[key] = e.target.value; draw(); }));
+  $('places').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const id = b.closest('.place').dataset.id, a = b.dataset.act;
+    if (wl[id] === a) delete wl[id]; else wl[id] = a; draw();
+  });
+  $('rand').addEventListener('click', () => {
+    const pool = PLACES.filter(pl => wl[pl[0]] !== 'done');
+    const pl = pool[Math.floor(Math.random() * pool.length)] || PLACES[0];
+    wf = { a: 'Semua', c: 'Semua', st: 'semua', m: 'semua', q: pl[1] }; $('fM').value = 'semua'; $('fA').value = 'Semua'; $('fC').value = 'Semua'; $('fS').value = 'semua'; $('fQ').value = pl[1]; draw();
+    $('places').scrollIntoView({ behavior: 'smooth' });
+  });
+  $('copyWL').addEventListener('click', e => copy(e.currentTarget.dataset.t, e.currentTarget));
+  draw(); drawIdeas();
+}
 
 /* router */
 function render() {
   const h = location.hash.slice(1) || 'beranda';
   const l = LESSONS.find(x => x.id === h);
-  app.innerHTML = l ? lesson(l) : h === 'software' ? software() : home();
+  app.innerHTML = l ? lesson(l) : h === 'software' ? software() : h === 'ide' ? ide() : home();
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + h));
   $('prog').style.width = (LESSONS.filter(x => done[x.id]).length / LESSONS.length * 100) + '%';
-  document.title = l ? `Kelas ${LESSONS.indexOf(l) + 1}: ${l.title}` : 'Kelas edit video DaVinci';
+  document.title = l ? `Kelas ${LESSONS.indexOf(l) + 1}: ${l.title}` : h === 'ide' ? 'Ide rekaman Jabodetabek' : 'Kelas edit video DaVinci';
   extras();
   const md = $('markDone');
   if (md) md.addEventListener('click', () => { if (done[l.id]) delete done[l.id]; else done[l.id] = 1; store.set('dv-done', done); const y = scrollY; render(); scrollTo(0, y); });

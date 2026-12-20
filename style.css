@@ -142,3 +142,21 @@ a.card:hover{background:var(--card2)}
 .chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 12px 6px 6px;min-height:40px;font-size:14px;font-weight:600}
 .chip span{width:26px;height:26px;border-radius:50%;flex:none}
 .chip.on{background:var(--yellow);color:#15111f;border-color:var(--yellow)}
+/* ide rekaman */
+.filters{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin:18px 0 12px}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.filters select,.filters input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px;min-height:44px}
+.sendbar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.sendbar .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;border:0;font:inherit;font-weight:700}
+.btn.wa{background:#25d366;color:#0b2a17}.btn.tg{background:#2aabee;color:#06212f}
+.places{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin:14px 0 24px}
+.place{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:2px}
+.place h3{margin:8px 0 6px}.place p{margin:0 0 6px;font-size:15px}
+.place.isdone{border-color:var(--teal);opacity:.75}
+.ptop{display:flex;gap:6px;flex-wrap:wrap}.tag.t2{background:#ffffff1f;color:var(--ink)}
+.pact{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px}
+.pbtn{background:#ffffff12;color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:8px 12px;min-height:40px;font:inherit;font-size:14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.pbtn.on{background:var(--yellow);color:#15111f;border-color:var(--yellow)}
+.place.idea{flex-direction:row;gap:12px;cursor:pointer}.place.idea input{width:22px;height:22px;flex:none;margin-top:4px;accent-color:var(--teal)}
+.place .why{font-weight:600;color:var(--yellow)}
+.modes{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 8px}.modes span{font-size:12.5px;background:#2ec4b622;color:#9ef0e6;border-radius:99px;padding:2px 8px}
