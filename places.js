@@ -182,3 +182,53 @@ const MOUNTS = [
 ['kereta', 'Kereta & bus: jendela', 'Pegang kamera menempel kaca (mengurangi pantulan) atau pakai suction kecil kalau tidak mengganggu.', 'HorizonSteady 1080p/2.7K atau RockSteady, Hyperlapse untuk perjalanan panjang', 'POV MRT layang, LRT Kuningan, KRL ke Bogor, TJ Koridor 13', 'Ikuti aturan operator, jangan menghalangi pintu dan penumpang lain.'],
 ['kapal', 'Kapal & laut', 'Floating handle/pegangan apung, tali di pergelangan.', 'Normal/D-Log M, 4K 60, mode underwater untuk snorkeling; lap lensa dari air garam', 'Kapal ke Pulau Seribu, snorkeling, sunrise di dermaga', 'Cek ketahanan air sesuai spesifikasi dan bilas dengan air tawar setelah ke laut.']
 ];
+
+/* Tambahan Des 2026 dari Threads & Facebook: hanya yang postingannya ramai (ribuan like/share) atau disebut beberapa orang */
+PLACES.push(
+['ipal-melati', 'Taman IPAL Waduk Melati (dekat Thamrin City)', 'Jakarta Pusat', 'Ikon kota', 'Sore sampai malam', 'Pantulan gedung Thamrin dan Wisma BNI di air waduk, timelapse lampu kota menyala, shot duduk bengong dari belakang', 'Timelapse 4K; malam pakai SuperNight atau D-Log M ISO ≤1600', 'Spot baru yang viral di Threads (3 ribu+ like). Bawa lotion antinyamuk'],
+['skywalk-spark', 'Skywalk Senayan Park (SPARK)', 'Jakarta Pusat', 'Ikon kota', '16.30–17.30 (sunset) lalu blue hour', 'Walking shot di jembatan melengkung, pan 360° dari GBK ke gedung Sudirman, lantai kaca dari atas', '4K 60 fps + HorizonBalancing untuk walking shot', 'Masuk gratis, buka ±10.00–21.45 (cek ulang)'],
+['ashta-d8', 'ASHTA District 8 (SCBD)', 'Jakarta Selatan', 'Malam', 'Menjelang malam', 'Shot berdiri dengan latar gedung SCBD menyala, reveal dari balik pilar, slow walk', 'SuperNight atau D-Log M ISO ≤1600; WB 4300K', 'Gratis. Pakai baju gelap supaya kontras dengan lampu kota'],
+['epiwalk', 'Epiwalk & taman depan Rasuna Epicentrum', 'Jakarta Selatan', 'Ikon kota', '16.30–17.30 (golden hour)', 'Gedung kena cahaya emas dari balkon lantai atas, jalur air dan pepohonan di taman depan', 'D-Log M 4K 30fps; look Golden', 'Disebut beberapa postingan Facebook sebagai spot bengong gratis'],
+['atme-astra', 'Atme Coffee, Menara Astra (Sudirman)', 'Jakarta Pusat', 'Kafe & estetik', 'Magrib sampai malam', 'Timelapse lampu perkantoran dari area outdoor, close-up kopi dengan bokeh lampu kota', 'Timelapse; SuperNight untuk shot tangan', 'Kopi mulai ±Rp20rb; postingannya dibagikan ratusan kali'],
+['tjerita-rasa', 'Rooftop Tjerita Rasa Bakmie & Kopi (Tanjung Duren)', 'Jakarta Barat', 'Kafe & estetik', 'Malam', 'City light dari rooftop, close-up bakmi diangkat (slow-mo), timelapse jalan di bawah', '4K 120 fps untuk slow-mo makanan; SuperNight untuk view', 'Viral di Threads (2,5 ribu like): letaknya nyempil di lantai atas, makanan ±Rp45rb'],
+['hakon', 'Hakon Ethnic (Setiabudi)', 'Jakarta Selatan', 'Kafe & estetik', 'Siang dengan cahaya jendela', 'Detail interior etnik, shot jendela dengan cahaya lembut, B-roll menyeduh kopi', 'Normal 10-bit, Standard FOV supaya ruangan tidak melengkung', 'Paling banyak direkomendasikan di thread kafe Jaksel; minta izin sebelum merekam'],
+['kobain', 'Kobain Coffee rooftop (Tebet)', 'Jakarta Selatan', 'Kafe & estetik', 'Sunset', 'Timelapse senja dari rooftop, siluet orang ngopi', 'Timelapse 4K; D-Log M untuk langit', 'Ratusan kali dibagikan di Threads; dekat Tebet Eco Park'],
+['pantai-maju', 'Pantai Maju & taman bunga PIK 2', 'Tangerang', 'Alam & taman', 'Sore sampai sunset', 'Foreground bunga dengan sunset di laut, low angle dari rumput', 'D-Log M 4K 30fps; look Golden romantis', 'Lebih santai dari pantai utama PIK 2'],
+['kota-belanda', 'Kota Belanda & Lands End PIK 2', 'Tangerang', 'Kafe & estetik', 'Pagi atau blue hour', 'Walking shot di jalan bergaya Eropa, simetri bangunan, ujung pantai saat sunset', '4K 60 fps + HorizonBalancing', 'Sangat ramai dan macet saat akhir pekan sore'],
+['ria-rio', 'Taman Waduk Ria Rio (Pulomas)', 'Jakarta Timur', 'Alam & taman', 'Sore', 'Pantulan langit di waduk, jogging track sebagai leading line, hyperlapse sepeda', 'Hyperlapse; D-Log M untuk langit sore', 'Dekat rumah (±5 km); taman waduk Jaktim banyak disukai di Threads'],
+['aquarium-jkt', 'Jakarta Aquarium & BXSea', 'Jakarta Barat', 'Kafe & estetik', 'Siang (dalam ruangan)', 'Siluet di depan kaca akuarium besar, slow-mo ubur-ubur, wajah kena cahaya biru', 'Normal 10-bit, 4K 60 fps; hindari lampu kamera', 'Disebut beberapa orang; pilihan aman saat hujan'],
+['taman-prasasti', 'Museum Taman Prasasti', 'Jakarta Pusat', 'Sejarah & budaya', 'Pagi', 'Nisan kolonial dengan cahaya samping, dolly pelan di antara patung, look gelap misterius', 'D-Log M 4K 25fps; look Fantasi gelap', 'Dekat rumah; hormati tempatnya (bekas makam)'],
+['museum-tekstil', 'Museum Tekstil (Tanah Abang)', 'Jakarta Barat', 'Sejarah & budaya', 'Pagi atau siang', 'Close-up motif kain batik, tangan membatik dengan canting (kalau ada kelas)', 'Normal 10-bit, 4K 120 fps untuk slow-mo detail', 'Tutup Senin; ada kelas membatik'],
+['gereja-tua', 'Gereja tua: Sion, Pniel (Gereja Ayam), Theresia', 'Jakarta Pusat', 'Sejarah & budaya', 'Pagi di luar jam ibadah', 'Fasad kolonial, simetri bangku, cahaya dari jendela tinggi', 'Standard FOV; tripod mini untuk shot diam', 'Minta izin pengurus, jangan merekam saat ibadah'],
+['srengseng', 'Hutan Kota Srengseng', 'Jakarta Barat', 'Alam & taman', 'Pagi', 'Sinar matahari menembus pepohonan, jalan setapak sebagai leading line', 'D-Log M untuk kontras cahaya; 4K 30fps', 'Hutan kota yang lebih sepi dari GBK'],
+['tribeca', 'Tribeca Park, Central Park', 'Jakarta Barat', 'Kafe & estetik', 'Malam (dekorasi musiman)', 'Lampu dekorasi taman, hyperlapse keramaian, wall climbing di dekatnya', 'SuperNight; Hyperlapse', 'Dekorasi Natal & Imlek paling ramai dibagikan'],
+['kalijodo', 'RPTRA & skatepark Kalijodo', 'Jakarta Barat', 'Alam & taman', 'Sore', 'Slow-mo skateboarder, mural, sunset di tepi kali', '4K 120 fps slow-mo; Horizon Steady', 'Dulu kawasan lokalisasi, sekarang ruang publik; sering dibahas di Facebook'],
+['onrust', 'Pulau Onrust & Pulau Cipir', 'Kepulauan Seribu', 'Sejarah & budaya', 'Pagi (perjalanan kapal)', 'Reruntuhan benteng dan rumah sakit haji tua, POV kapal dari dermaga', 'Mode tahan air, tali pengaman kamera; 4K 30fps', 'Kapal dari Muara Kamal atau Marina Ancol, cek jadwal & cuaca'],
+['taman-menteng', 'Taman Menteng & rumah kacanya', 'Jakarta Pusat', 'Alam & taman', 'Sore dan malam', 'Rumah kaca menyala saat malam, walking shot berdua, timelapse orang lewat', 'SuperNight; Timelapse', 'Dekat rumah (±4 km); disebut di thread jalan-jalan Jakarta'],
+['ria-sentosa', 'Sentosa & Hutan Kota GBK malam', 'Jakarta Pusat', 'Malam', 'Malam', 'Jalan setapak berlampu dengan gedung Sudirman di belakang, bokeh lampu', 'SuperNight; D-Log M ISO ≤1600', 'Disebut di beberapa thread sebagai spot nongkrong dan bengong'],
+['mikkro-cipete', 'Kafe-kafe Cipete (Mikkro Espresso dll.)', 'Jakarta Selatan', 'Kafe & estetik', 'Pagi atau sore', 'Seri "cafe hopping": transisi pintu ke pintu, close-up latte art', '4K 60 fps; Normal 10-bit', 'Cafe hopping Cipete muncul di banyak thread']
+);
+Object.assign(WHY, {
+'ipal-melati': ['City view Thamrin dari tepi waduk, gratis dan baru', 'jalan kereta motor', 'TJ ke Tosari/Bundaran HI lalu jalan kaki; MRT Bundaran HI'],
+'skywalk-spark': ['Jembatan melengkung di atas mal dengan view 360° GBK–Sudirman', 'kereta motor mobil', 'MRT Istora lalu jalan; parkir mal kalau bawa kendaraan'],
+'ashta-d8': ['Latar gedung SCBD yang terlihat seperti luar negeri, gratis', 'kereta motor mobil', 'MRT Senayan/Istora lalu ojek atau jalan kaki'],
+'epiwalk': ['Golden hour gedung Kuningan tanpa harus naik rooftop berbayar', 'motor mobil kereta', 'LRT Rasuna Said turun dekat Epicentrum'],
+'atme-astra': ['City light Sudirman sambil ngopi murah', 'kereta motor', 'MRT Setiabudi Astra keluar dekat gedung'],
+'tjerita-rasa': ['Rooftop hidden gem dengan city light dan makanan murah', 'motor mobil', 'Motor lewat Tomang ±12 km; cari lantai atas di sebelah resto lain'],
+'hakon': ['Interior etnik yang paling sering direkomendasikan untuk kafe Jaksel', 'motor kereta', 'MRT Setiabudi lalu ojek'],
+'kobain': ['Rooftop senja di Tebet, satu rute dengan Tebet Eco Park', 'motor kereta', 'KRL Tebet dari Manggarai lalu jalan/ojek'],
+'pantai-maju': ['Sunset di laut dengan bunga di depan: frame romantis', 'mobil motor', 'Lewat tol ke PIK 2 (±Rp30rb PP untuk mobil)'],
+'kota-belanda': ['Suasana Eropa tanpa ke luar negeri', 'mobil motor', 'Satu rute dengan Pantai Maju dan pantai PIK 2'],
+'ria-rio': ['Waduk luas dekat rumah untuk latihan timelapse dan hyperlapse', 'sepeda motor', 'Sepeda lipat dari rumah ±5 km lewat Pulomas'],
+'aquarium-jkt': ['Cahaya biru akuarium membuat siluet sinematik', 'motor mobil kereta', 'Neo Soho dekat TJ Grogol; parkir mal'],
+'taman-prasasti': ['Museum terbuka paling sinematik dan sepi di Jakarta', 'motor sepeda', 'Motor ±5 km dari rumah lewat Tanah Abang'],
+'museum-tekstil': ['Motif kain nusantara untuk B-roll detail', 'motor kereta', 'KRL Tanah Abang lalu jalan kaki ±10 menit'],
+'gereja-tua': ['Arsitektur kolonial yang jarang direkam', 'motor sepeda kereta', 'Sion dekat St. Jakarta Kota; Pniel di Pasar Baru; Theresia di Menteng'],
+'srengseng': ['Cahaya pagi menembus pohon tanpa keramaian', 'motor mobil', 'Motor ±20 km lewat Kebon Jeruk'],
+'tribeca': ['Dekorasi musiman taman mal yang selalu ramai dibagikan', 'motor mobil kereta', 'TJ Grogol lalu jalan; parkir mal'],
+'kalijodo': ['Skatepark dan mural: bahan slow-mo yang energik', 'motor mobil', 'Motor ±12 km lewat Tomang–Jembatan Tiga'],
+'onrust': ['Pulau bersejarah yang bisa ditempuh setengah hari', 'kapal', 'Kapal dari Muara Kamal (±Rp50rb PP, cek) atau paket dari Marina Ancol'],
+'taman-menteng': ['Dekat rumah, enak untuk latihan shot malam', 'sepeda motor jalan', 'Sepeda lipat ±4 km lewat Matraman–Menteng'],
+'ria-sentosa': ['Bokeh lampu taman dengan gedung Sudirman', 'kereta motor', 'MRT Istora atau Senayan lalu jalan kaki'],
+'mikkro-cipete': ['Cafe hopping paling padat di Jakarta Selatan', 'kereta motor', 'MRT Cipete Raya, semua bisa jalan kaki']
+});
