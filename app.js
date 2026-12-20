@@ -279,7 +279,7 @@ function rekamBind(openId) {
 }
 
 /* ===== Ide date ===== */
-const DICON = { 'Kopi & dessert': '☕', 'Makan': '🍽️', 'Main & aktivitas': '🎳', 'Alam & piknik': '🧺', 'Malam & view': '🌃', 'Seni & budaya': '🎨', 'Kelas bareng': '🏺', 'Trip seharian': '🚗' };
+const DICON = { 'Kopi & dessert': '☕', 'Makan': '🍽️', 'Main & aktivitas': '🎳', 'Alam & piknik': '🧺', 'Malam & view': '🌃', 'Seni & budaya': '🎨', 'Kelas bareng': '🏺', 'Trip seharian': '🚗', 'Event': '🎉' };
 const DAYS = [['jum', 'Jumat malam'], ['sab', 'Sabtu'], ['min', 'Minggu']];
 const PRICE = ['', '💸', '💸💸', '💸💸💸'];
 const PRICEN = ['', 'Hemat', 'Sedang', 'Pricey'];
@@ -343,7 +343,7 @@ ${note ? `<p class="honest">⚠️ ${note}</p>` : ''}
       b.onclick = e => { const r = e.target.closest('[data-plan]'); if (r) openSheet(planDetail(PLANS.find(x => x[0] === r.dataset.plan))); };
     } else {
       b.innerHTML = `<ol class="tips">${DATESHOTS.map(x => `<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol>
-<details class="note"><summary>Cara hitung biaya & sumber</summary><p>Harga makan/kopi adalah perkiraan per orang dan bisa berubah. Ongkos jalan dihitung pulang-pergi dari rumah (Pramuka): Pertalite Rp10.000/l, motor ±40 km/l, mobil ±12 km/l, parkir resmi ±Rp2.000/jam motor dan ±Rp5.000/jam mobil selama 3 jam, plus tol. Jarak adalah perkiraan, bukan hasil Google Maps.</p><p>Riset: artikel hidden gem kafe Jaksel 2026 (Liputan6, KapanLagi), jakartatourism.org, Time Out, berita keluhan parkir Tebet Eco Park (Kompas), tarif parkir 2026 (detikOto) dan harga BBM Desember 2026. TikTok/Instagram tidak bisa dibaca langsung: cek ulasan terbaru di Google Maps.</p></details>`;
+<details class="note"><summary>Cara hitung biaya & sumber</summary><p>Harga makan/kopi adalah perkiraan per orang dan bisa berubah. Ongkos jalan dihitung pulang-pergi dari rumah (Pramuka): Pertalite Rp10.000/l, motor ±40 km/l, mobil ±12 km/l, parkir resmi ±Rp2.000/jam motor dan ±Rp5.000/jam mobil selama 3 jam, plus tol. Jarak adalah perkiraan, bukan hasil Google Maps.</p><p>Riset: artikel hidden gem kafe Jaksel 2026 (Liputan6, KapanLagi), jakartatourism.org, Time Out, berita keluhan parkir Tebet Eco Park (Kompas), tarif parkir 2026 (detikOto) dan harga BBM Desember 2026. Riset ke-2: artikel tempat romantis 2026 (Liputan6, detikFood), thread Kaskus, unggahan Lemon8, panduan Traveloka dan Hypeabis, serta berita tempat baru 2026 (detikTravel, Kompas). TikTok/Instagram tidak bisa dibaca langsung: cek ulasan terbaru di Google Maps.</p></details>`;
     }
   });
   tp.show(openId ? 'tempat' : tp.cur());
