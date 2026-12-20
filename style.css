@@ -160,3 +160,10 @@ a.card:hover{background:var(--card2)}
 .place.idea{flex-direction:row;gap:12px;cursor:pointer}.place.idea input{width:22px;height:22px;flex:none;margin-top:4px;accent-color:var(--teal)}
 .place .why{font-weight:600;color:var(--yellow)}
 .modes{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 8px}.modes span{font-size:12.5px;background:#2ec4b622;color:#9ef0e6;border-radius:99px;padding:2px 8px}
+/* ide date */
+.lbl2{font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:99px}
+.lbl2.lg{background:#2ec4b633;color:#9ef0e6}.lbl2.lr{background:#ff8a3d33;color:#ffc59e}.lbl2.lk{background:#ffd23f33;color:#ffe58f}
+.modes .pr{background:#ff4f9a22;color:#ffb3d3}
+.place .honest{color:#ffc59e;font-size:14.5px}
+.place.plan{border-color:#ff4f9a55}
+.rsteps{margin:4px 0 8px;padding-left:20px;font-size:15px}.rsteps li{margin:2px 0}

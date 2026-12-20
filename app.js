@@ -34,6 +34,7 @@ function home() {
 <a class="card" style="text-decoration:none;color:inherit" href="#file"><h3>Edit dari hard disk eksternal atau Mac?</h3><p>Langsung dari drive eksternal. Mac hanya menyimpan project yang kecil. Detail + kalkulator memori di kelas File.</p></a>
 <a class="card" style="text-decoration:none;color:inherit" href="#file"><h3>1 jam video makan berapa?</h3><p>Sekitar 27–54 GB di 4K, tergantung bitrate. Hitung sendiri di kalkulator.</p></a>
 <a class="card" style="text-decoration:none;color:inherit" href="#freelance"><h3>Bisa freelance?</h3><p>Bisa. Realistisnya mulai setelah Level 3 (bulan 2–3), dan makin kuat setelah Level 4.</p></a>
+<a class="card" style="text-decoration:none;color:inherit" href="#date"><h3>Ide date weekend 💕</h3><p>${DATES.length} tempat Jumat–Minggu dengan harga, kendaraan, dan label hidden gem.</p></a>
 <a class="card" style="text-decoration:none;color:inherit" href="#ide"><h3>Mau rekam di mana?</h3><p>${PLACES.length} tempat di Jabodetabek + ide konten, bisa dicentang dan dikirim ke WA/Telegram.</p></a>
 <a class="card" style="text-decoration:none;color:inherit" href="#software"><h3>Nyesel pakai DaVinci di Mac?</h3><p>Tidak. Mac Apple Silicon justru sistem paling nyaman untuk file 10-bit DJI di DaVinci.</p></a>
 </div>
@@ -161,7 +162,7 @@ function extras() {
   if ($('faq')) $('faq').innerHTML = FAQ.map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
   if ($('compare')) $('compare').innerHTML = compare();
   if ($('calcSlot')) { $('calcSlot').innerHTML = calcHTML(); $('calcSlot').addEventListener('input', calcRun); calcRun(); }
-  labBind(); ideBind(); sopBind(); bindCompare();
+  labBind(); ideBind(); dateBind(); sopBind(); bindCompare();
   document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copy($(b.dataset.copy).textContent, b)));
 }
 const copy = async (t, b) => { const o = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Tersalin' } catch (e) { b.textContent = 'Gagal, salin manual' } setTimeout(() => b.textContent = o, 1500) };
@@ -241,14 +242,93 @@ function ideBind() {
   draw(); drawIdeas();
 }
 
+
+/* ide date */
+let dl = store.get('dv-dates', {});
+let df = Object.assign({ d: 'semua', c: 'Semua', p: 'semua', l: 'semua', q: '' }, store.get('dv-dates-f', {}));
+const DAYS = [['jum', 'Jumat sore/malam'], ['sab', 'Sabtu'], ['min', 'Minggu']];
+const PRICE = ['', '💸 Hemat', '💸💸 Sedang', '💸💸💸 Pricey'];
+const LABEL = { gem: ['💎 Hidden gem', 'lg'], ramai: ['⚠️ Bagus tapi sering ramai', 'lr'], klasik: ['⭐ Wajib sekali', 'lk'] };
+const rp = n => 'Rp' + (Math.round(n / 1000) * 1000).toLocaleString('id-ID');
+const tripCost = id => {
+  const [mode, km, toll] = DTRAVEL[id], pp = km * 2;
+  const motor = pp / COST.kmlMotor * COST.fuel + COST.parkMotor * COST.hours;
+  const mobil = pp / COST.kmlMobil * COST.fuel + COST.parkMobil * COST.hours + toll;
+  const best = { motor: '🏍️ Motor', mobil: '🚗 Mobil', kereta: '🚆 KRL/MRT/TJ', sepeda: '🚲 Sepeda', kapal: '⛴️ Kapal' }[mode];
+  return { best, km, motor, mobil, mode };
+};
+const routeCard = r => `<article class="place plan"><div class="ptop"><span class="tag">${r[1] === 'solo' ? '🎒 Solo' : '💕 Berdua'}</span><span class="tag t2">${r[6]}</span></div><h3>${r[2]}</h3><p><b>Naik:</b> ${r[3]}</p><ol class="rsteps">${r[4].map(x => `<li>${x}</li>`).join('')}</ol><p><b>Biaya:</b> ${r[5]}</p><p class="mute">💡 ${r[7]}</p><div class="pact"><a class="pbtn" target="_blank" rel="noopener" href="${waUrl((r[1] === 'solo' ? '🎒 ' : '💕 ') + r[2] + '\nNaik: ' + r[3] + '\n\n' + r[4].map((x, i) => (i + 1) + '. ' + x).join('\n') + '\n\nBiaya: ' + r[5])}">Kirim ke WA</a></div></article>`;
+function dateView() {
+  const sel = (id, arr, v) => `<select id="${id}">${arr.map(([a, b]) => `<option value="${a}"${a === v ? ' selected' : ''}>${b}</option>`).join('')}</select>`;
+  return `<div class="read" style="max-width:1100px"><h1 style="margin-top:30px">Ide date Jabodetabek 💕</h1>
+<p>${DATES.length} tempat untuk Jumat sore sampai Minggu malam: kopi, makan, main, alam, view malam, kelas bareng, dan trip. Tiap tempat ada perkiraan biaya, kendaraan terbaik, label jujur, dan ide rekaman pakai DJI. Kirim link halaman ini ke dia: <b>${location.href.split('#')[0]}#date</b></p>
+<div class="cards" id="dStats"></div>
+<h2>Rencana weekend siap pakai</h2>
+<div class="places">${PLANS.map(p => `<article class="place plan"><div class="ptop"><span class="tag">${p[2]}</span><span class="tag t2">${p[3]}</span></div><h3>${p[1]}</h3><p><b>Jumat:</b> ${p[4]}</p><p><b>Sabtu:</b> ${p[5]}</p><p><b>Minggu:</b> ${p[6]}</p><div class="pact"><a class="pbtn" target="_blank" rel="noopener" href="${waUrl('💕 Rencana weekend: ' + p[1] + '\n' + p[2] + ' · ' + p[3] + '\n\nJumat: ' + p[4] + '\nSabtu: ' + p[5] + '\nMinggu: ' + p[6] + '\n\n' + location.href.split('#')[0] + '#date')}">Kirim ke WA</a></div></article>`).join('')}</div>
+<h2>Rute gabungan berdua (beberapa tempat sekaligus)</h2>
+<p>Start dari rumah (Pramuka). Tempat berdekatan atau satu jalur MRT/KRL/TJ, jadi bisa didatangi sekaligus tanpa bolak-balik.</p>
+<div class="places">${ROUTES.filter(r => r[1] === 'berdua').map(routeCard).join('')}</div>
+<h2>Solo trip sehari (untuk kamu)</h2>
+<p>Rute effortless dengan tempat unik, cocok untuk latihan rekam dan bahan konten.</p>
+<div class="places">${ROUTES.filter(r => r[1] === 'solo').map(routeCard).join('')}</div>
+<h2>Semua tempat</h2>
+<div class="filters">
+<label>Hari${sel('dD', [['semua', 'Semua'], ...DAYS], df.d)}</label>
+<label>Jenis${sel('dC', [['Semua', 'Semua'], ...DCATS.map(c => [c, c])], df.c)}</label>
+<label>Budget${sel('dP', [['semua', 'Semua'], ['1', PRICE[1] + ' < Rp75rb'], ['2', PRICE[2] + ' Rp75–200rb'], ['3', PRICE[3] + ' > Rp200rb']], df.p)}</label>
+<label>Label${sel('dL', [['semua', 'Semua'], ['gem', LABEL.gem[0]], ['ramai', LABEL.ramai[0]], ['klasik', LABEL.klasik[0]], ['mau', '★ Mau dicoba'], ['done', '✓ Sudah pernah']], df.l)}</label>
+<label>Cari<input id="dQ" type="search" placeholder="mis. sunset, kopi, Menteng" value="${df.q.replace(/"/g, '&quot;')}"></label>
+</div>
+<div class="sendbar"><button class="btn" id="dRand">🎲 Mau ke mana minggu ini?</button><a class="btn wa" id="dWA" target="_blank" rel="noopener">Kirim daftar "Mau" ke WA</a><a class="btn tg" id="dTG" target="_blank" rel="noopener">Telegram</a></div>
+<div class="places" id="dList"></div>
+<h2>Cara merekam date pakai Osmo Action 5 Pro</h2>
+<div class="places">${DATESHOTS.map((x, i) => `<article class="place"><h3>${i + 1}. ${x[0]}</h3><p>${x[1]}</p></article>`).join('')}</div>
+${tip('Cara membaca biaya:', `harga makan/kopi adalah perkiraan per orang dari menu dan ulasan, bisa berubah. Ongkos jalan dihitung pulang-pergi dari rumah (Pramuka, Jakarta Pusat): bensin Pertalite Rp10.000/l (motor ±40 km/l, mobil ±12 km/l), parkir resmi ±Rp2.000/jam motor dan ±Rp5.000/jam mobil selama 3 jam, ditambah perkiraan tol. Parkir mal dan parkir liar bisa lebih mahal. Hitung ulang dari rumahmu sendiri.`, 'warn')}
+<p class="small mute">Sumber riset: artikel hidden gem kafe Jaksel 2026 (Liputan6, KapanLagi), panduan hidden gem jakartatourism.org dan Time Out, berita keluhan parkir Tebet Eco Park (Kompas), tarif parkir Jakarta 2026 (detikOto, Metro TV) dan harga BBM Desember 2026. Konten TikTok/Instagram tidak bisa dibaca langsung, jadi cek ulasan terbaru di Google Maps sebelum berangkat.</p></div>`;
+}
+function dateBind() {
+  if (!$('dList')) return;
+  const draw = () => {
+    store.set('dv-dates', dl); store.set('dv-dates-f', df);
+    const q = df.q.trim().toLowerCase();
+    const list = DATES.filter(d => (df.d === 'semua' || d[4].split(' ').includes(df.d)) && (df.c === 'Semua' || d[3] === df.c) && (df.p === 'semua' || d[5] === +df.p)
+      && (df.l === 'semua' || (df.l === 'mau' ? dl[d[0]] === 'want' : df.l === 'done' ? dl[d[0]] === 'done' : DTRAVEL[d[0]][3] === df.l))
+      && (!q || d.join(' ').toLowerCase().includes(q)));
+    const n = k => DATES.filter(d => dl[d[0]] === k).length;
+    $('dStats').innerHTML = `<div class="card"><div class="big">${n('done')}/${DATES.length}</div>sudah dicoba berdua</div><div class="card"><div class="big">${n('want')}</div>mau dicoba</div><div class="card"><div class="big">${DATES.filter(d => DTRAVEL[d[0]][3] === 'gem').length}</div>hidden gem</div>`;
+    $('dList').innerHTML = list.length ? list.map(d => {
+      const t = tripCost(d[0]), lab = LABEL[DTRAVEL[d[0]][3]], note = DTRAVEL[d[0]][4];
+      const ride = t.mode === 'kapal' ? 'Ongkos kapal sudah di perkiraan harga.' : t.mode === 'kereta' ? `KRL/MRT/TJ ±Rp10–30rb berdua PP. Kalau bawa kendaraan: motor ±${rp(t.motor)}, mobil ±${rp(t.mobil)}.` : t.mode === 'sepeda' ? 'Gratis kalau naik sepeda lipatmu.' : `Motor ±${rp(t.motor)}, mobil ±${rp(t.mobil)} (PP ±${t.km * 2} km, bensin + parkir${DTRAVEL[d[0]][2] ? ' + tol' : ''}).`;
+      return `<article class="place${dl[d[0]] === 'done' ? ' isdone' : ''}" data-id="${d[0]}"><div class="ptop"><span class="tag">${d[2]}</span><span class="tag t2">${d[3]}</span>${lab ? `<span class="lbl2 ${lab[1]}">${lab[0]}</span>` : ''}</div>
+<h3>${d[1]}</h3><p class="why">💕 ${d[7]}</p>
+<div class="modes">${d[4].split(' ').map(x => `<span>${DAYS.find(y => y[0] === x)[1]}</span>`).join('')}<span class="pr">${PRICE[d[5]]} · ${d[6]}/orang</span></div>
+<p><b>Naik apa:</b> ${t.best} paling enak. ${ride}</p>
+${note ? `<p class="honest">⚠️ ${note}</p>` : ''}
+<p><b>Rekam pakai DJI:</b> ${d[8]}</p><p class="mute">💡 ${d[9]}</p>
+<div class="pact"><button class="pbtn${dl[d[0]] === 'done' ? ' on' : ''}" data-act="done">✓ Sudah</button><button class="pbtn${dl[d[0]] === 'want' ? ' on' : ''}" data-act="want">★ Mau</button><a class="pbtn" href="https://www.google.com/maps/search/?api=1&query=${enc(d[1] + ', ' + d[2])}" target="_blank" rel="noopener">Maps</a><a class="pbtn" target="_blank" rel="noopener" href="${waUrl('💕 Date yuk: ' + d[1] + ' (' + d[2] + ')\n' + d[7] + '\n' + PRICE[d[5]] + ' ' + d[6] + '/orang\n🗺️ https://www.google.com/maps/search/?api=1&query=' + enc(d[1] + ', ' + d[2]))}">Ajak via WA</a></div></article>`;
+    }).join('') : '<p class="mute">Tidak ada tempat yang cocok dengan filter ini.</p>';
+    const want = DATES.filter(d => dl[d[0]] === 'want');
+    const txt = '💕 Daftar date kita\n\n' + (want.length ? want : list.slice(0, 20)).map((d, i) => `${i + 1}. ${d[1]} (${d[2]}) · ${PRICE[d[5]]} ${d[6]}`).join('\n') + '\n\n' + location.href.split('#')[0] + '#date';
+    $('dWA').href = waUrl(txt); $('dTG').href = tgUrl(txt);
+  };
+  [['dD', 'd'], ['dC', 'c'], ['dP', 'p'], ['dL', 'l'], ['dQ', 'q']].forEach(([id, key]) => $(id).addEventListener('input', e => { df[key] = e.target.value; draw(); }));
+  $('dList').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const id = b.closest('.place').dataset.id; if (dl[id] === b.dataset.act) delete dl[id]; else dl[id] = b.dataset.act; draw(); });
+  $('dRand').addEventListener('click', () => {
+    const pool = DATES.filter(d => dl[d[0]] !== 'done'), d = pool[Math.floor(Math.random() * pool.length)] || DATES[0];
+    df = { d: 'semua', c: 'Semua', p: 'semua', l: 'semua', q: d[1] }; ['dD', 'dP', 'dL'].forEach(i => $(i).value = 'semua'); $('dC').value = 'Semua'; $('dQ').value = d[1]; draw();
+    $('dList').scrollIntoView({ behavior: 'smooth' });
+  });
+  draw();
+}
+
 /* router */
 function render() {
   const h = location.hash.slice(1) || 'beranda';
   const l = LESSONS.find(x => x.id === h);
-  app.innerHTML = l ? lesson(l) : h === 'software' ? software() : h === 'ide' ? ide() : home();
+  app.innerHTML = l ? lesson(l) : h === 'software' ? software() : h === 'ide' ? ide() : h === 'date' ? dateView() : home();
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + h));
   $('prog').style.width = (LESSONS.filter(x => done[x.id]).length / LESSONS.length * 100) + '%';
-  document.title = l ? `Kelas ${LESSONS.indexOf(l) + 1}: ${l.title}` : h === 'ide' ? 'Ide rekaman Jabodetabek' : 'Kelas edit video DaVinci';
+  document.title = l ? `Kelas ${LESSONS.indexOf(l) + 1}: ${l.title}` : h === 'ide' ? 'Ide rekaman Jabodetabek' : h === 'date' ? 'Ide date Jabodetabek' : 'Kelas edit video DaVinci';
   extras();
   const md = $('markDone');
   if (md) md.addEventListener('click', () => { if (done[l.id]) delete done[l.id]; else done[l.id] = 1; store.set('dv-done', done); const y = scrollY; render(); scrollTo(0, y); });
