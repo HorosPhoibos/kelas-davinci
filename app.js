@@ -351,7 +351,7 @@ ${note ? `<p class="honest">⚠️ ${note}</p>` : ''}
 }
 
 /* ===== Beranda kelas ===== */
-const TOOLS = [['file', '💾', 'Memori & file', 'Kalkulator GB'], ['tur', '🧭', 'Tur DaVinci', 'Screenshot + klik'], ['sop', '✅', 'SOP edit', 'Checklist'], ['resep', '🎨', '26 resep look', 'Preview warna'], ['masalah', '🛠️', 'Masalah & shortcut', 'FAQ'], ['freelance', '💼', 'Freelance', 'Harga & klien'], ['software', '⚖️', 'DaVinci vs lain', 'Perbandingan']];
+const TOOLS = [['grading', '🎛️', 'Simulator grading', 'Latihan + skor'], ['file', '💾', 'Memori & file', 'Kalkulator GB'], ['tur', '🧭', 'Tur DaVinci', 'Screenshot + klik'], ['sop', '✅', 'SOP edit', 'Checklist'], ['resep', '🎨', '26 resep look', 'Preview warna'], ['masalah', '🛠️', 'Masalah & shortcut', 'FAQ'], ['freelance', '💼', 'Freelance', 'Harga & klien'], ['software', '⚖️', 'DaVinci vs lain', 'Perbandingan']];
 function home() {
   const total = LESSONS.length, d = LESSONS.filter(l => done[l.id]).length;
   const next = LESSONS.find(l => !done[l.id]) || LESSONS[0], ni = LESSONS.indexOf(next);
@@ -417,6 +417,7 @@ const buildIdx = () => IDX || (IDX = [
   ...PLACES.map(p => ({ g: 'Tempat rekam', ic: PICON[p[3]], t: p[1], s: p[2], h: '#ide/' + p[0], x: (p.join(' ') + WHY[p[0]].join(' ')).toLowerCase() })),
   ...DATES.map(d => ({ g: 'Ide date', ic: DICON[d[3]], t: d[1], s: `${d[2]} · ${PRICE[d[5]]} ${d[6]}`, h: '#date/' + d[0], x: (d.join(' ')).toLowerCase() })),
   ...ROUTES.map(r => ({ g: 'Rute', ic: r[1] === 'solo' ? '🎒' : '🗺️', t: r[2], s: r[6], h: '#date', r: r[0], x: (r.flat().join(' ')).toLowerCase() })),
+  ...GradeSim.CH.map(c => ({ g: 'Simulator grading', ic: '🎛️', t: c.t, s: c.lv + ' · latihan + ide rekaman', h: '#grading', x: (c.t + ' ' + c.brief + ' ' + c.hint + ' simulator grading waveform vectorscope ' + c.shoot.what).toLowerCase() })),
   ...RECIPES.map(r => ({ g: 'Resep look', ic: '🎨', t: r[0], s: r[1], h: '#resep', x: (r[0] + ' ' + r[1] + ' ' + r[2] + ' ' + r[3]).toLowerCase() }))
 ]);
 function openSearch() {
@@ -440,14 +441,15 @@ function render() {
   const h = h0 || 'beranda';
   const l = LESSONS.find(x => x.id === h);
   if (sheet.open) { sheetClose = null; sheet.close(); }
-  app.innerHTML = l ? lesson(l) : h === 'software' ? `<div class="page">${software()}</div>` : h === 'ide' ? rekamView() : h === 'date' ? dateView() : home();
+  app.innerHTML = l ? lesson(l) : h === 'software' ? `<div class="page">${software()}</div>` : h === 'ide' ? rekamView() : h === 'date' ? dateView() : h === 'grading' ? GradeSim.view() : home();
   const sec = l || h === 'software' || h === 'beranda' || !['ide', 'date'].includes(h) ? 'kelas' : h;
   document.querySelectorAll('[data-sec]').forEach(a => a.toggleAttribute('aria-current', a.dataset.sec === sec));
   document.body.dataset.sec = sec; document.body.classList.toggle('inlesson', !!l);
   $('prog').style.width = (LESSONS.filter(x => done[x.id]).length / LESSONS.length * 100) + '%';
-  document.title = l ? `Kelas ${LESSONS.indexOf(l) + 1}: ${l.title}` : h === 'ide' ? 'Ide rekaman Jabodetabek' : h === 'date' ? 'Ide date Jabodetabek' : 'Kelas edit video DaVinci';
+  document.title = l ? `Kelas ${LESSONS.indexOf(l) + 1}: ${l.title}` : h === 'ide' ? 'Ide rekaman Jabodetabek' : h === 'date' ? 'Ide date Jabodetabek' : h === 'grading' ? 'Simulator color grading' : 'Kelas edit video DaVinci';
   scrollTo(0, 0);
-  extras(); homeBind(); lessonBind(); rekamBind(h === 'ide' && sub); dateBind(h === 'date' && sub);
+  extras(); homeBind(); lessonBind(); rekamBind(h === 'ide' && sub); dateBind(h === 'date' && sub); GradeSim.bind();
+  if (l && ['warna1', 'dlog', 'scopes', 'look', 'resep', 'malam'].includes(l.id)) $('lessonBody').insertAdjacentHTML('afterbegin', `<a class="gs-cta" href="#grading"><span aria-hidden="true">🎛️</span><div><b>Latihan langsung di simulator grading</b><small>Geser Lift/Gamma/Gain, lihat waveform & vectorscope, dapat skor</small></div><i aria-hidden="true">→</i></a>`);
   const md = $('markDone');
   if (md) md.addEventListener('click', () => { if (done[l.id]) delete done[l.id]; else done[l.id] = 1; store.set('dv-done', done); const y = scrollY; render(); scrollTo(0, y); });
 }
