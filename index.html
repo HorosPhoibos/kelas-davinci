@@ -2,34 +2,38 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kelas edit video DaVinci</title>
-<meta name="claude:search" content="Kursus pribadi berbahasa Indonesia untuk belajar edit video dari DJI Osmo Action 5 Pro di DaVinci Resolve 21, dari pemula sampai profesional dan freelance, dalam 25 kelas bertingkat, termasuk 26 resep look color grading dengan preview. Setiap kelas punya langkah klik demi klik dengan screenshot DaVinci bertanda nomor, latihan, dan hasil. Ada kalkulator memori footage, SOP checklist, contoh judul dan teks, perbandingan dengan Premiere Pro, Final Cut dan CapCut, serta referensi buku dan jurnal. Tampilan gelap penuh warna, nyaman dibaca di HP.">
+<meta name="claude:search" content="Kursus pribadi berbahasa Indonesia untuk belajar edit video dari DJI Osmo Action 5 Pro di DaVinci Resolve 21, dari pemula sampai profesional dan freelance, dalam 25 kelas bertingkat, termasuk 26 resep look color grading dengan preview. Setiap kelas punya langkah klik demi klik dengan screenshot DaVinci bertanda nomor, latihan, dan hasil. Ada kalkulator memori footage, SOP checklist, contoh judul dan teks, perbandingan dengan Premiere Pro, Final Cut dan CapCut, serta referensi buku dan jurnal. Juga ada watchlist 65 tempat rekaman di Jabodetabek dan 58 ide date akhir pekan dengan perkiraan biaya, rute gabungan MRT/KRL, dan tombol kirim ke WhatsApp/Telegram. Tampilan gelap penuh warna, nyaman dibaca di HP.">
 <meta name="theme-color" content="#15111f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-sec="kelas">
+<a class="skip" href="#app">Lewati ke isi</a>
 <header class="top">
 <div class="bar">
 <a class="home" href="#beranda">Kelas <b>DaVinci</b></a>
-<nav id="nav">
-<a href="#beranda">Peta belajar</a>
-<a href="#file">Memori &amp; file</a>
-<a href="#tur">Tur DaVinci</a>
-<a href="#ide">Ide rekaman</a>
-<a href="#date">Ide date 💕</a>
-<a href="#sop">SOP</a>
-<a href="#freelance">Freelance</a>
-<a href="#software">DaVinci vs lainnya</a>
+<nav class="dnav" aria-label="Bagian utama">
+<a href="#beranda" data-sec="kelas">🎓 Kelas</a>
+<a href="#ide" data-sec="ide">🎥 Ide rekaman</a>
+<a href="#date" data-sec="date">💕 Ide date</a>
 </nav>
+<button class="sbtnTop" data-search aria-label="Cari di seluruh website"><span aria-hidden="true">🔍</span><span class="lbl">Cari</span><kbd>⌘K</kbd></button>
 </div>
 <div class="pbar"><i id="prog"></i></div>
 </header>
-<main id="app"><p style="padding:40px 0">Memuat kelas…</p></main>
-<footer>Kursus pribadi editing video DJI Osmo Action 5 Pro × DaVinci Resolve 21. Nama menu bisa sedikit berbeda antar versi; cek manual resmi Blackmagic Design dan DJI.</footer>
+<main id="app"><p style="padding:40px 0">Memuat…</p></main>
+<footer>Kursus pribadi editing video DJI Osmo Action 5 Pro × DaVinci Resolve 21. Nama menu bisa sedikit berbeda antar versi; cek manual resmi Blackmagic Design dan DJI. Harga dan jam buka tempat bisa berubah.</footer>
+<nav class="tabbar" aria-label="Navigasi">
+<a href="#beranda" data-sec="kelas"><span aria-hidden="true">🎓</span>Kelas</a>
+<a href="#ide" data-sec="ide"><span aria-hidden="true">🎥</span>Rekam</a>
+<a href="#date" data-sec="date"><span aria-hidden="true">💕</span>Date</a>
+<button data-search><span aria-hidden="true">🔍</span>Cari</button>
+</nav>
+<dialog id="sheet" aria-label="Detail"><div class="shead"><span class="grab" aria-hidden="true"></span><button class="x" data-close aria-label="Tutup">✕</button></div><div id="sheetBody"></div></dialog>
 <script src="lessons.js"></script>
 <script src="places.js"></script>
 <script src="dates.js"></script>

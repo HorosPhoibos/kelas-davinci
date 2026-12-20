@@ -19,40 +19,99 @@ const bindCompare = () => document.querySelectorAll('.stage').forEach(st => {
   r.addEventListener('input', set); set();
 });
 
-/* beranda */
-function home() {
-  const total = LESSONS.length, d = LESSONS.filter(l => done[l.id]).length;
-  const next = LESSONS.find(l => !done[l.id]) || LESSONS[0];
-  return `<section class="hero">
-<div><h1>Dari nol sampai bisa dibayar untuk mengedit video</h1>
-<p class="lead">${total} kelas berurutan untuk Osmo Action 5 Pro dan DaVinci Resolve di MacBook. Setiap kelas pendek: tujuan, langkah klik demi klik dengan screenshot dari DaVinci-mu sendiri, latihan, dan hasil yang kamu dapat. Buka di HP saat senggang, atau di samping DaVinci saat praktik.</p>
-<div class="stat"><div><b>${d}/${total}</b>kelas selesai</div><div><b>5 level</b>pemula sampai freelance</div><div><b>±6 bulan</b>kalau latihan 3–4 jam/minggu</div></div>
-<p><a class="btn" href="#${next.id}">${d ? 'Lanjutkan: ' : 'Mulai: '}${next.title}</a></p></div>
-<div>${compare()}</div></section>
-<h2>Jawaban cepat untuk pertanyaanmu</h2>
-<div class="cards">
-<a class="card" style="text-decoration:none;color:inherit" href="#file"><h3>Edit dari hard disk eksternal atau Mac?</h3><p>Langsung dari drive eksternal. Mac hanya menyimpan project yang kecil. Detail + kalkulator memori di kelas File.</p></a>
-<a class="card" style="text-decoration:none;color:inherit" href="#file"><h3>1 jam video makan berapa?</h3><p>Sekitar 27–54 GB di 4K, tergantung bitrate. Hitung sendiri di kalkulator.</p></a>
-<a class="card" style="text-decoration:none;color:inherit" href="#freelance"><h3>Bisa freelance?</h3><p>Bisa. Realistisnya mulai setelah Level 3 (bulan 2–3), dan makin kuat setelah Level 4.</p></a>
-<a class="card" style="text-decoration:none;color:inherit" href="#date"><h3>Ide date weekend 💕</h3><p>${DATES.length} tempat Jumat–Minggu dengan harga, kendaraan, dan label hidden gem.</p></a>
-<a class="card" style="text-decoration:none;color:inherit" href="#ide"><h3>Mau rekam di mana?</h3><p>${PLACES.length} tempat di Jabodetabek + ide konten, bisa dicentang dan dikirim ke WA/Telegram.</p></a>
-<a class="card" style="text-decoration:none;color:inherit" href="#software"><h3>Nyesel pakai DaVinci di Mac?</h3><p>Tidak. Mac Apple Silicon justru sistem paling nyaman untuk file 10-bit DJI di DaVinci.</p></a>
-</div>
-<h2>Peta belajar</h2>
-<div class="levels">${LEVELS.map(lv => `<div class="lv" style="background:${lv.color}">
-<div class="lv-head"><h2>Level ${lv.id}: ${lv.name}</h2><span class="when">${lv.when}</span></div>
-<div class="grid2"><div class="box"><b>Setelah level ini kamu bisa</b>${lv.can}</div><div class="box"><b>Karya yang dihasilkan</b>${lv.output}</div><div class="box"><b>Peluang freelance</b>${lv.job}</div></div>
-<div class="lessons">${LESSONS.map((l, i) => [l, i]).filter(([l]) => l.lv === lv.id).map(([l, i]) => `<a href="#${l.id}" class="${done[l.id] ? 'ok' : ''}"><span class="n">${done[l.id] ? '✓' : i + 1}</span><span class="t">${l.title}</span><span class="d">${l.dur}</span></a>`).join('')}</div></div>`).join('')}</div>`;
+/* ===== komponen UI bersama ===== */
+const enc = encodeURIComponent;
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const BASE = () => location.href.split('#')[0];
+const waUrl = t => 'https://wa.me/?text=' + enc(t);
+const tgUrl = (t, path) => 'https://t.me/share/url?url=' + enc(BASE() + '#' + (path || '')) + '&text=' + enc(t);
+const mapsUrl = (name, area) => 'https://www.google.com/maps/search/?api=1&query=' + enc(name + ', ' + area);
+const ui = (key, def) => { const v = Object.assign({}, def, store.get('dv-ui-' + key, {})); v.save = () => store.set('dv-ui-' + key, Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'save'))); return v; };
+
+/* bottom sheet / dialog */
+const sheet = $('sheet'), sheetBody = $('sheetBody');
+let sheetClose = null;
+function openSheet(html, onClose) {
+  sheetBody.innerHTML = html; sheetClose = onClose || null;
+  if (!sheet.open) sheet.showModal();
+  sheetBody.scrollTop = 0;
+}
+function closeSheet() { if (sheet.open) sheet.close(); }
+sheet.addEventListener('close', () => { if (sheet.open) return; const f = sheetClose; sheetClose = null; if (f) f(); });
+sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('[data-close]')) closeSheet(); });
+
+const segHTML = (id, tabs, cur) => `<div class="seg" role="tablist" id="${id}">${tabs.map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${k === cur}">${t}</button>`).join('')}</div>`;
+const chipsHTML = (name, opts, cur) => `<div class="qchips" data-group="${name}">${opts.map(([v, t]) => `<button class="qchip" data-v="${esc(v)}" aria-pressed="${String(v) === String(cur)}">${t}</button>`).join('')}</div>`;
+const shareButtons = (text, path) => `<div class="share"><a class="sbtn wa" target="_blank" rel="noopener" href="${waUrl(text + '\n\n' + BASE() + '#' + path)}">WhatsApp</a><a class="sbtn tg" target="_blank" rel="noopener" href="${tgUrl(text, path)}">Telegram</a><button class="sbtn" data-copytext="${esc(text + '\n\n' + BASE() + '#' + path)}">Salin</button></div>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-copytext]'); if (b) copy(b.dataset.copytext, b); });
+
+/* daftar yang bisa difilter (dipakai Ide rekaman & Ide date) */
+function listEngine(cfg) {
+  const st = ui(cfg.key, Object.assign({ q: '', quick: 'all' }, Object.fromEntries(cfg.filters.map(f => [f.key, 'all']))));
+  const status = store.get(cfg.statusKey, {});
+  const host = $(cfg.host);
+  const nActive = () => cfg.filters.filter(f => st[f.key] !== 'all').length;
+  host.innerHTML = `<div class="toolbar"><div class="srow"><label class="search"><span aria-hidden="true">🔍</span><input type="search" id="${cfg.key}Q" placeholder="${cfg.placeholder}" value="${esc(st.q)}" aria-label="Cari"></label><button class="fbtn" id="${cfg.key}F">Filter<span class="fcount"></span></button></div>${chipsHTML('quick', cfg.quick, st.quick)}</div>
+<div class="count" id="${cfg.key}C"></div><ul class="rows" id="${cfg.key}L"></ul>
+<button class="fab" id="${cfg.key}S"></button>`;
+  const pass = it => (st.quick === 'all' || cfg.quickTest(it, st.quick, status))
+    && cfg.filters.every(f => st[f.key] === 'all' || f.test(it, st[f.key]))
+    && (!st.q.trim() || cfg.text(it).toLowerCase().includes(st.q.trim().toLowerCase()));
+  const draw = () => {
+    st.save(); store.set(cfg.statusKey, status);
+    const list = cfg.items.filter(pass), n = nActive();
+    host.querySelector('.fcount').textContent = n ? ` · ${n}` : '';
+    $(cfg.key + 'C').innerHTML = `<span><b>${list.length}</b> dari ${cfg.items.length} ${cfg.noun}</span>${n || st.q || st.quick !== 'all' ? `<button class="linkbtn" id="${cfg.key}R">Hapus filter</button>` : ''}`;
+    $(cfg.key + 'L').innerHTML = list.length ? list.map(it => {
+      const id = it[0], s = status[id];
+      return `<li class="${s === 'done' ? 'isdone' : ''}"><button class="row" data-open="${id}"><span class="ic" aria-hidden="true">${cfg.icon(it)}</span><span class="rmain"><b>${it[1]}</b><span class="rmeta">${cfg.meta(it)}</span><span class="rwhy">${cfg.why(it)}</span></span></button><button class="star${s === 'want' ? ' on' : ''}" data-star="${id}" aria-label="${s === 'want' ? 'Hapus dari' : 'Tambah ke'} daftar Mau" aria-pressed="${s === 'want'}">${s === 'done' ? '✓' : '★'}</button></li>`;
+    }).join('') : `<li class="empty">Belum ada yang cocok. <button class="linkbtn" data-reset>Hapus semua filter</button></li>`;
+    const want = cfg.items.filter(it => status[it[0]] === 'want');
+    $(cfg.key + 'S').textContent = want.length ? `Kirim daftar Mau (${want.length})` : 'Kirim daftar';
+  };
+  const reset = () => { st.q = ''; st.quick = 'all'; cfg.filters.forEach(f => st[f.key] = 'all'); $(cfg.key + 'Q').value = ''; host.querySelectorAll('[data-group=quick] .qchip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'all')); draw(); };
+  const detail = id => {
+    const it = cfg.items.find(x => x[0] === id); if (!it) return;
+    const s = status[id];
+    openSheet(`${cfg.detail(it)}
+<h4>Kirim ke</h4>${shareButtons(cfg.shareText(it), cfg.route + '/' + id)}
+<div class="dact sfoot"><button class="abtn${s === 'done' ? ' on' : ''}" data-set="done">✓ Sudah</button><button class="abtn${s === 'want' ? ' on' : ''}" data-set="want">★ Mau</button><a class="abtn" target="_blank" rel="noopener" href="${mapsUrl(it[1], it[2])}">📍 Maps</a></div>`, () => { if (location.hash.split('/')[1]) history.replaceState(null, '', '#' + cfg.route); });
+    sheetBody.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => { const v = b.dataset.set; if (status[id] === v) delete status[id]; else status[id] = v; draw(); sheetBody.querySelectorAll('[data-set]').forEach(x => x.classList.toggle('on', status[id] === x.dataset.set)); }));
+  };
+  const filterSheet = () => {
+    openSheet(`<h3>Filter</h3>${cfg.filters.map(f => `<h4>${f.label}</h4>${chipsHTML(f.key, [['all', 'Semua'], ...f.opts], st[f.key])}`).join('')}
+<div class="dact sfoot"><button class="abtn" data-reset>Reset</button><button class="abtn primary" data-close>Lihat ${'<span id="fres"></span>'} hasil</button></div>`);
+    const upd = () => { $('fres').textContent = cfg.items.filter(pass).length; };
+    sheetBody.querySelectorAll('.qchips').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('.qchip'); if (!b) return; st[g.dataset.group] = b.dataset.v; g.querySelectorAll('.qchip').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); upd(); }));
+    sheetBody.querySelector('[data-reset]').addEventListener('click', () => { reset(); sheetBody.querySelectorAll('.qchips').forEach(g => g.querySelectorAll('.qchip').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === 'all'))); upd(); });
+    upd();
+  };
+  const shareSheet = () => {
+    const want = cfg.items.filter(it => status[it[0]] === 'want'), arr = want.length ? want : cfg.items.filter(pass).slice(0, 25);
+    const text = cfg.listTitle + '\n\n' + arr.map((it, i) => `${i + 1}. ${it[1]} (${it[2]})`).join('\n');
+    openSheet(`<h3>${want.length ? `Kirim daftar Mau (${want.length})` : 'Kirim daftar'}</h3><p class="mute">${want.length ? 'Berisi semua tempat yang kamu tandai ★ Mau.' : `Daftar Mau masih kosong, jadi yang dikirim ${arr.length} tempat yang sedang tampil. Tekan ★ di tempat mana pun untuk menambah.`}</p><pre class="preview">${esc(text)}</pre>${shareButtons(text, cfg.route)}`);
+  };
+  $(cfg.key + 'Q').addEventListener('input', e => { st.q = e.target.value; draw(); });
+  $(cfg.key + 'F').addEventListener('click', filterSheet);
+  $(cfg.key + 'S').addEventListener('click', shareSheet);
+  host.querySelector('[data-group=quick]').addEventListener('click', e => { const b = e.target.closest('.qchip'); if (!b) return; st.quick = b.dataset.v; host.querySelectorAll('[data-group=quick] .qchip').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+  host.addEventListener('click', e => {
+    const o = e.target.closest('[data-open]'); if (o) { history.replaceState(null, '', '#' + cfg.route + '/' + o.dataset.open); return detail(o.dataset.open); }
+    const s = e.target.closest('[data-star]'); if (s) { const id = s.dataset.star; if (status[id] === 'want') delete status[id]; else if (status[id] !== 'done') status[id] = 'want'; else delete status[id]; return draw(); }
+    if (e.target.closest('[data-reset]') || e.target.id === cfg.key + 'R') reset();
+  });
+  draw();
+  return { detail };
 }
 
-/* halaman kelas */
-function lesson(l) {
-  const i = LESSONS.indexOf(l), lv = lvOf(l.lv), prev = LESSONS[i - 1], next = LESSONS[i + 1];
-  return `<div class="lhead" style="background:${lv.color}"><div class="read"><div class="crumb"><a href="#beranda" style="color:inherit">Peta belajar</a> · Level ${lv.id}: ${lv.name}</div><h1>Kelas ${i + 1}: ${l.title}</h1><div class="meta"><span>${l.dur}</span><span>${done[l.id] ? 'Sudah selesai' : 'Belum selesai'}</span></div></div></div>
-<article class="read">${l.html()}
-<div class="pager">${prev ? `<a class="btn ghost" href="#${prev.id}">← ${prev.title}</a>` : '<span></span>'}
-<button class="btn ${done[l.id] ? 'done' : ''}" id="markDone">${done[l.id] ? 'Selesai ✓' : 'Tandai selesai'}</button>
-${next ? `<a class="btn ghost" href="#${next.id}">${next.title} →</a>` : '<a class="btn ghost" href="#beranda">Kembali ke peta</a>'}</div></article>`;
+/* halaman dengan tab */
+function tabbedPage(key, tabs, onTab) {
+  const st = ui(key + '-tab', { tab: tabs[0][0] });
+  if (!tabs.find(t => t[0] === st.tab)) st.tab = tabs[0][0];
+  const seg = $(key + 'Seg');
+  const show = t => { st.tab = t; st.save(); seg.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); onTab(t); };
+  seg.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { show(b.dataset.tab); seg.scrollIntoView({ block: 'nearest' }); } });
+  return { show, cur: () => st.tab };
 }
 
 /* software */
@@ -162,177 +221,235 @@ function extras() {
   if ($('faq')) $('faq').innerHTML = FAQ.map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
   if ($('compare')) $('compare').innerHTML = compare();
   if ($('calcSlot')) { $('calcSlot').innerHTML = calcHTML(); $('calcSlot').addEventListener('input', calcRun); calcRun(); }
-  labBind(); ideBind(); dateBind(); sopBind(); bindCompare();
+  labBind(); sopBind(); bindCompare();
   document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copy($(b.dataset.copy).textContent, b)));
 }
 const copy = async (t, b) => { const o = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Tersalin' } catch (e) { b.textContent = 'Gagal, salin manual' } setTimeout(() => b.textContent = o, 1500) };
 
-
-/* watchlist tempat Jabodetabek */
-let wl = store.get('dv-places', {});            // id -> 'done' | 'want'
-let wf = Object.assign({ a: 'Semua', c: 'Semua', st: 'semua', q: '', m: 'semua' }, store.get('dv-places-f', {}));
+/* ===== Ide rekaman ===== */
+const PICON = { 'Ikon kota': '🏙️', 'Sejarah & budaya': '🏛️', 'Alam & taman': '🌳', 'Kuliner': '🍜', 'Malam': '🌃', 'Transportasi': '🚆', 'Kafe & estetik': '☕', 'Event musiman': '🎉' };
 const modeName = m => (MODES.find(x => x[0] === m) || [m, m])[1];
-const enc = encodeURIComponent;
-const mapUrl = pl => 'https://www.google.com/maps/search/?api=1&query=' + enc(pl[1] + ', ' + pl[2]);
-const placeText = pl => `📍 ${pl[1]} (${pl[2]})\n⭐ ${WHY[pl[0]][0]}\n🧭 ${WHY[pl[0]][1].split(' ').map(modeName).join(', ')}: ${WHY[pl[0]][2]}\n⏰ ${pl[4]}\n🎬 ${pl[5]}\n⚙️ ${pl[6]}\n💡 ${pl[7]}\n🗺️ ${mapUrl(pl)}`;
-const waUrl = t => 'https://wa.me/?text=' + enc(t);
-const tgUrl = t => 'https://t.me/share/url?url=' + enc(location.href.split('#')[0] + '#ide') + '&text=' + enc(t);
-const listText = arr => '🎥 Watchlist rekaman Jabodetabek\n\n' + arr.map((pl, i) => `${i + 1}. ${pl[1]} (${pl[2]}) · ${pl[4]}`).join('\n');
-function ide() {
-  const opt = (arr, v) => ['Semua', ...arr].map(x => `<option${x === v ? ' selected' : ''}>${x}</option>`).join('');
-  return `<div class="read" style="max-width:1100px"><h1 style="margin-top:30px">Ide rekaman Jabodetabek</h1>
-<p>${PLACES.length} tempat dan ${IDEAS.length} ide konten, Jakarta dulu lalu Bogor, Depok, Tangerang, Bekasi, dan Kepulauan Seribu. Tandai <b>Sudah</b> kalau pernah ke sana, <b>Mau</b> untuk watchlist. Kirim ke WhatsApp atau Telegram supaya tidak lupa.</p>
-<div class="cards" id="wlStats"></div>
-<div class="filters">
-<label>Wilayah<select id="fA">${opt(AREAS, wf.a)}</select></label>
-<label>Jenis<select id="fC">${opt(CATS, wf.c)}</select></label>
-<label>Status<select id="fS">${[['semua', 'Semua'], ['want', 'Watchlist (Mau)'], ['todo', 'Belum pernah'], ['done', 'Sudah pernah']].map(([v, t]) => `<option value="${v}"${v === wf.st ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
-<label>Cara pergi<select id="fM">${[['semua', 'Semua'], ...MODES].map(([v, t]) => `<option value="${v}"${v === wf.m ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
-<label>Cari<input id="fQ" type="search" placeholder="mis. sunset, kuliner" value="${wf.q.replace(/"/g, '&quot;')}"></label>
-</div>
-<div class="sendbar"><button class="btn" id="rand">🎲 Acak 1 tempat</button><a class="btn wa" id="sendWA" target="_blank" rel="noopener">Kirim watchlist ke WhatsApp</a><a class="btn tg" id="sendTG" target="_blank" rel="noopener">Kirim ke Telegram</a><button class="btn" id="copyWL">Salin daftar</button></div>
-<p class="small mute" id="sendNote"></p>
-<div class="places" id="places"></div>
-<h2>Pasang Osmo di mana? Ide per kendaraan</h2>
-<p>Cara pasang kamera dan setting yang cocok saat jalan kaki, naik sepeda lipat, motor, mobil, kereta, atau kapal.</p>
-<div class="places">${MOUNTS.map(m => `<article class="place"><div class="ptop"><span class="tag">${modeName(m[0])}</span></div><h3>${m[1]}</h3><p><b>Pasang:</b> ${m[2]}</p><p><b>Setting:</b> ${m[3]}</p><p><b>Ide shot:</b> ${m[4]}</p><p class="mute">⚠️ ${m[5]}</p></article>`).join('')}</div>
-<h2>${IDEAS.length} ide format konten</h2>
-<p>Gabungkan dengan tempat di atas. Centang ide yang sudah kamu buat.</p>
-<div class="places" id="ideas"></div>
-${tip('Sebelum merekam:', 'cek jam buka dan aturan tempat terbaru (bisa berubah), minta izin sebelum merekam orang dari dekat, hormati tempat ibadah, dan jangan memakai drone tanpa izin. Osmo Action aman dipakai handheld hampir di mana saja, tapi beberapa museum, mal, dan stasiun melarang tripod.', 'warn')}
-<p class="small mute">Centang tersimpan di browser HP/laptop yang kamu pakai, tidak tersinkron otomatis antar perangkat.</p></div>`;
+function rekamView() {
+  const st = store.get('dv-places', {});
+  const nd = PLACES.filter(p => st[p[0]] === 'done').length, nw = PLACES.filter(p => st[p[0]] === 'want').length;
+  return `<div class="page"><header class="phead"><h1>Ide rekaman</h1><p class="sub">${PLACES.length} tempat Jabodetabek · <b>${nd}</b> sudah · <b>${nw}</b> mau</p></header>
+${segHTML('rekamSeg', [['tempat', 'Tempat'], ['konten', 'Ide konten'], ['mount', 'Pasang kamera']], '')}
+<div id="rekamBody"></div></div>`;
 }
-function ideBind() {
-  if (!$('places')) return;
-  const draw = () => {
-    store.set('dv-places-f', wf); store.set('dv-places', wl);
-    const q = wf.q.trim().toLowerCase();
-    const list = PLACES.filter(pl => (wf.a === 'Semua' || pl[2] === wf.a) && (wf.c === 'Semua' || pl[3] === wf.c)
-      && (wf.st === 'semua' || (wf.st === 'todo' ? wl[pl[0]] !== 'done' : wl[pl[0]] === wf.st))
-      && (wf.m === 'semua' || WHY[pl[0]][1].split(' ').includes(wf.m))
-      && (!q || (pl.slice(1).join(' ') + WHY[pl[0]].join(' ')).toLowerCase().includes(q)));
-    const nDone = PLACES.filter(pl => wl[pl[0]] === 'done').length, nWant = PLACES.filter(pl => wl[pl[0]] === 'want').length;
-    $('wlStats').innerHTML = `<div class="card"><div class="big">${nDone}/${PLACES.length}</div>sudah dikunjungi</div><div class="card"><div class="big">${nWant}</div>di watchlist</div><div class="card"><div class="big">${list.length}</div>tampil sesuai filter</div>`;
-    $('places').innerHTML = list.length ? list.map(pl => `<article class="place${wl[pl[0]] === 'done' ? ' isdone' : ''}" data-id="${pl[0]}"><div class="ptop"><span class="tag">${pl[2]}</span><span class="tag t2">${pl[3]}</span></div><h3>${pl[1]}</h3>
-<p class="why">⭐ ${WHY[pl[0]][0]}</p><div class="modes">${WHY[pl[0]][1].split(' ').map(m => `<span>${modeName(m)}</span>`).join('')}</div><p><b>Cara ke sana:</b> ${WHY[pl[0]][2]}</p>
-<p><b>Waktu terbaik:</b> ${pl[4]}</p><p><b>Ide shot:</b> ${pl[5]}</p><p><b>Setting DJI:</b> ${pl[6]}</p><p class="mute">💡 ${pl[7]}</p>
-<div class="pact"><button class="pbtn${wl[pl[0]] === 'done' ? ' on' : ''}" data-act="done">✓ Sudah</button><button class="pbtn${wl[pl[0]] === 'want' ? ' on' : ''}" data-act="want">★ Mau</button><a class="pbtn" href="${mapUrl(pl)}" target="_blank" rel="noopener">Maps</a><a class="pbtn" href="${waUrl(placeText(pl))}" target="_blank" rel="noopener">WA</a><a class="pbtn" href="${tgUrl(placeText(pl))}" target="_blank" rel="noopener">Telegram</a></div></article>`).join('')
-      : '<p class="mute">Tidak ada tempat yang cocok dengan filter ini.</p>';
-    const want = PLACES.filter(pl => wl[pl[0]] === 'want'), send = want.length ? want : list;
-    $('sendNote').textContent = want.length ? `Tombol kirim berisi ${want.length} tempat di watchlist-mu.` : `Watchlist masih kosong, jadi tombol kirim berisi ${Math.min(send.length, 30)} tempat yang sedang tampil.`;
-    const t = listText(send.slice(0, 30));
-    $('sendWA').href = waUrl(t); $('sendTG').href = tgUrl(t); $('copyWL').dataset.t = t;
-  };
-  const ideaDone = store.get('dv-ideas', {});
-  const drawIdeas = () => { $('ideas').innerHTML = IDEAS.map(i => `<label class="place idea${ideaDone[i[0]] ? ' isdone' : ''}"><input type="checkbox" data-i="${i[0]}"${ideaDone[i[0]] ? ' checked' : ''}><div><span class="tag">${i[2]}</span><h3>${i[1]}</h3><p>${i[3]}</p></div></label>`).join(''); };
-  $('ideas').addEventListener('change', e => { const id = e.target.dataset.i; if (!id) return; if (e.target.checked) ideaDone[id] = 1; else delete ideaDone[id]; store.set('dv-ideas', ideaDone); drawIdeas(); });
-  [['fA', 'a'], ['fC', 'c'], ['fS', 'st'], ['fM', 'm'], ['fQ', 'q']].forEach(([id, key]) => $(id).addEventListener('input', e => { wf[key] = e.target.value; draw(); }));
-  $('places').addEventListener('click', e => {
-    const b = e.target.closest('[data-act]'); if (!b) return;
-    const id = b.closest('.place').dataset.id, a = b.dataset.act;
-    if (wl[id] === a) delete wl[id]; else wl[id] = a; draw();
+function rekamBind(openId) {
+  if (!$('rekamSeg')) return;
+  let eng;
+  const tp = tabbedPage('rekam', [['tempat'], ['konten'], ['mount']], t => {
+    const b = $('rekamBody');
+    if (t === 'tempat') {
+      b.innerHTML = '<div id="rekamList"></div>';
+      eng = listEngine({
+        key: 'rk', host: 'rekamList', statusKey: 'dv-places', route: 'ide', items: PLACES, noun: 'tempat', placeholder: 'Cari: sunset, kuliner, Kota Tua…', listTitle: '🎥 Watchlist rekaman Jabodetabek',
+        quick: [['all', 'Semua'], ['want', '★ Mau'], ['todo', 'Belum'], ['done', '✓ Sudah'], ...AREAS.slice(0, 5).map(a => ['a:' + a, a.replace('Jakarta ', 'Jak')])],
+        quickTest: (p, q, s) => q === 'want' ? s[p[0]] === 'want' : q === 'done' ? s[p[0]] === 'done' : q === 'todo' ? s[p[0]] !== 'done' : q.startsWith('a:') ? p[2] === q.slice(2) : true,
+        filters: [
+          { key: 'a', label: 'Wilayah', opts: AREAS.map(a => [a, a]), test: (p, v) => p[2] === v },
+          { key: 'c', label: 'Jenis tempat', opts: CATS.map(c => [c, PICON[c] + ' ' + c]), test: (p, v) => p[3] === v },
+          { key: 'm', label: 'Cara pergi', opts: MODES, test: (p, v) => WHY[p[0]][1].split(' ').includes(v) }
+        ],
+        text: p => p.join(' ') + ' ' + WHY[p[0]].join(' '),
+        icon: p => PICON[p[3]] || '📍',
+        meta: p => `<span>${p[2]}</span><span>·</span><span>${p[4]}</span>`,
+        why: p => WHY[p[0]][0],
+        detail: p => `<div class="dtop"><span class="ic big" aria-hidden="true">${PICON[p[3]]}</span><div><p class="eyebrow">${p[2]} · ${p[3]}</p><h3>${p[1]}</h3></div></div>
+<p class="why">⭐ ${WHY[p[0]][0]}</p>
+<dl class="facts"><dt>Waktu terbaik</dt><dd>${p[4]}</dd><dt>Cara ke sana</dt><dd><span class="modes">${WHY[p[0]][1].split(' ').map(m => `<span>${modeName(m)}</span>`).join('')}</span>${WHY[p[0]][2]}</dd><dt>Ide shot</dt><dd>${p[5]}</dd><dt>Setting DJI</dt><dd>${p[6]}</dd><dt>Catatan</dt><dd>${p[7]}</dd></dl>`,
+        shareText: p => `📍 ${p[1]} (${p[2]})\n⭐ ${WHY[p[0]][0]}\n⏰ ${p[4]}\n🎬 ${p[5]}\n⚙️ ${p[6]}\n🗺️ ${mapsUrl(p[1], p[2])}`
+      });
+    } else if (t === 'konten') {
+      const done = store.get('dv-ideas', {});
+      const draw = () => { b.innerHTML = `<p class="count"><span><b>${IDEAS.filter(i => done[i[0]]).length}</b> dari ${IDEAS.length} ide sudah dibuat</span></p><ul class="rows">${IDEAS.map(i => `<li class="${done[i[0]] ? 'isdone' : ''}"><label class="row check"><input type="checkbox" data-i="${i[0]}"${done[i[0]] ? ' checked' : ''}><span class="rmain"><b>${i[1]}</b><span class="rmeta">${i[2]}</span><span class="rwhy full">${i[3]}</span></span></label></li>`).join('')}</ul>`; };
+      draw();
+      b.onchange = e => { const id = e.target.dataset.i; if (!id) return; if (e.target.checked) done[id] = 1; else delete done[id]; store.set('dv-ideas', done); draw(); };
+    } else {
+      const m = ui('mount', { m: 'mobil' });
+      const modes = [...new Set(MOUNTS.map(x => x[0]))];
+      const draw = () => { b.innerHTML = `${chipsHTML('mm', modes.map(x => [x, modeName(x)]), m.m)}<div class="mcards">${MOUNTS.filter(x => x[0] === m.m).map(x => `<article class="mcard"><h3>${x[1]}</h3><dl class="facts"><dt>Pasang</dt><dd>${x[2]}</dd><dt>Setting</dt><dd>${x[3]}</dd><dt>Ide shot</dt><dd>${x[4]}</dd></dl><p class="safety">⚠️ ${x[5]}</p></article>`).join('')}</div>`; };
+      draw();
+      b.onclick = e => { const c = e.target.closest('.qchip'); if (c) { m.m = c.dataset.v; m.save(); draw(); } };
+    }
   });
-  $('rand').addEventListener('click', () => {
-    const pool = PLACES.filter(pl => wl[pl[0]] !== 'done');
-    const pl = pool[Math.floor(Math.random() * pool.length)] || PLACES[0];
-    wf = { a: 'Semua', c: 'Semua', st: 'semua', m: 'semua', q: pl[1] }; $('fM').value = 'semua'; $('fA').value = 'Semua'; $('fC').value = 'Semua'; $('fS').value = 'semua'; $('fQ').value = pl[1]; draw();
-    $('places').scrollIntoView({ behavior: 'smooth' });
-  });
-  $('copyWL').addEventListener('click', e => copy(e.currentTarget.dataset.t, e.currentTarget));
-  draw(); drawIdeas();
+  tp.show(openId ? 'tempat' : tp.cur());
+  if (openId && eng) eng.detail(openId);
 }
 
-
-/* ide date */
-let dl = store.get('dv-dates', {});
-let df = Object.assign({ d: 'semua', c: 'Semua', p: 'semua', l: 'semua', q: '' }, store.get('dv-dates-f', {}));
-const DAYS = [['jum', 'Jumat sore/malam'], ['sab', 'Sabtu'], ['min', 'Minggu']];
-const PRICE = ['', '💸 Hemat', '💸💸 Sedang', '💸💸💸 Pricey'];
-const LABEL = { gem: ['💎 Hidden gem', 'lg'], ramai: ['⚠️ Bagus tapi sering ramai', 'lr'], klasik: ['⭐ Wajib sekali', 'lk'] };
+/* ===== Ide date ===== */
+const DICON = { 'Kopi & dessert': '☕', 'Makan': '🍽️', 'Main & aktivitas': '🎳', 'Alam & piknik': '🧺', 'Malam & view': '🌃', 'Seni & budaya': '🎨', 'Kelas bareng': '🏺', 'Trip seharian': '🚗' };
+const DAYS = [['jum', 'Jumat malam'], ['sab', 'Sabtu'], ['min', 'Minggu']];
+const PRICE = ['', '💸', '💸💸', '💸💸💸'];
+const PRICEN = ['', 'Hemat', 'Sedang', 'Pricey'];
+const LABEL = { gem: ['💎 Hidden gem', 'lg'], ramai: ['⚠️ Sering ramai', 'lr'], klasik: ['⭐ Wajib', 'lk'] };
 const rp = n => 'Rp' + (Math.round(n / 1000) * 1000).toLocaleString('id-ID');
+const RIDE = { motor: '🏍️ Motor', mobil: '🚗 Mobil', kereta: '🚆 KRL/MRT/TJ', sepeda: '🚲 Sepeda', kapal: '⛴️ Kapal' };
 const tripCost = id => {
   const [mode, km, toll] = DTRAVEL[id], pp = km * 2;
-  const motor = pp / COST.kmlMotor * COST.fuel + COST.parkMotor * COST.hours;
-  const mobil = pp / COST.kmlMobil * COST.fuel + COST.parkMobil * COST.hours + toll;
-  const best = { motor: '🏍️ Motor', mobil: '🚗 Mobil', kereta: '🚆 KRL/MRT/TJ', sepeda: '🚲 Sepeda', kapal: '⛴️ Kapal' }[mode];
-  return { best, km, motor, mobil, mode };
+  return { mode, km, toll, motor: pp / COST.kmlMotor * COST.fuel + COST.parkMotor * COST.hours, mobil: pp / COST.kmlMobil * COST.fuel + COST.parkMobil * COST.hours + toll };
 };
-const routeCard = r => `<article class="place plan"><div class="ptop"><span class="tag">${r[1] === 'solo' ? '🎒 Solo' : '💕 Berdua'}</span><span class="tag t2">${r[6]}</span></div><h3>${r[2]}</h3><p><b>Naik:</b> ${r[3]}</p><ol class="rsteps">${r[4].map(x => `<li>${x}</li>`).join('')}</ol><p><b>Biaya:</b> ${r[5]}</p><p class="mute">💡 ${r[7]}</p><div class="pact"><a class="pbtn" target="_blank" rel="noopener" href="${waUrl((r[1] === 'solo' ? '🎒 ' : '💕 ') + r[2] + '\nNaik: ' + r[3] + '\n\n' + r[4].map((x, i) => (i + 1) + '. ' + x).join('\n') + '\n\nBiaya: ' + r[5])}">Kirim ke WA</a></div></article>`;
+const labelHTML = id => { const l = LABEL[DTRAVEL[id][3]]; return l ? `<span class="lbl2 ${l[1]}">${l[0]}</span>` : ''; };
 function dateView() {
-  const sel = (id, arr, v) => `<select id="${id}">${arr.map(([a, b]) => `<option value="${a}"${a === v ? ' selected' : ''}>${b}</option>`).join('')}</select>`;
-  return `<div class="read" style="max-width:1100px"><h1 style="margin-top:30px">Ide date Jabodetabek 💕</h1>
-<p>${DATES.length} tempat untuk Jumat sore sampai Minggu malam: kopi, makan, main, alam, view malam, kelas bareng, dan trip. Tiap tempat ada perkiraan biaya, kendaraan terbaik, label jujur, dan ide rekaman pakai DJI. Kirim link halaman ini ke dia: <b>${location.href.split('#')[0]}#date</b></p>
-<div class="cards" id="dStats"></div>
-<h2>Rencana weekend siap pakai</h2>
-<div class="places">${PLANS.map(p => `<article class="place plan"><div class="ptop"><span class="tag">${p[2]}</span><span class="tag t2">${p[3]}</span></div><h3>${p[1]}</h3><p><b>Jumat:</b> ${p[4]}</p><p><b>Sabtu:</b> ${p[5]}</p><p><b>Minggu:</b> ${p[6]}</p><div class="pact"><a class="pbtn" target="_blank" rel="noopener" href="${waUrl('💕 Rencana weekend: ' + p[1] + '\n' + p[2] + ' · ' + p[3] + '\n\nJumat: ' + p[4] + '\nSabtu: ' + p[5] + '\nMinggu: ' + p[6] + '\n\n' + location.href.split('#')[0] + '#date')}">Kirim ke WA</a></div></article>`).join('')}</div>
-<h2>Rute gabungan berdua (beberapa tempat sekaligus)</h2>
-<p>Start dari rumah (Pramuka). Tempat berdekatan atau satu jalur MRT/KRL/TJ, jadi bisa didatangi sekaligus tanpa bolak-balik.</p>
-<div class="places">${ROUTES.filter(r => r[1] === 'berdua').map(routeCard).join('')}</div>
-<h2>Solo trip sehari (untuk kamu)</h2>
-<p>Rute effortless dengan tempat unik, cocok untuk latihan rekam dan bahan konten.</p>
-<div class="places">${ROUTES.filter(r => r[1] === 'solo').map(routeCard).join('')}</div>
-<h2>Semua tempat</h2>
-<div class="filters">
-<label>Hari${sel('dD', [['semua', 'Semua'], ...DAYS], df.d)}</label>
-<label>Jenis${sel('dC', [['Semua', 'Semua'], ...DCATS.map(c => [c, c])], df.c)}</label>
-<label>Budget${sel('dP', [['semua', 'Semua'], ['1', PRICE[1] + ' < Rp75rb'], ['2', PRICE[2] + ' Rp75–200rb'], ['3', PRICE[3] + ' > Rp200rb']], df.p)}</label>
-<label>Label${sel('dL', [['semua', 'Semua'], ['gem', LABEL.gem[0]], ['ramai', LABEL.ramai[0]], ['klasik', LABEL.klasik[0]], ['mau', '★ Mau dicoba'], ['done', '✓ Sudah pernah']], df.l)}</label>
-<label>Cari<input id="dQ" type="search" placeholder="mis. sunset, kopi, Menteng" value="${df.q.replace(/"/g, '&quot;')}"></label>
-</div>
-<div class="sendbar"><button class="btn" id="dRand">🎲 Mau ke mana minggu ini?</button><a class="btn wa" id="dWA" target="_blank" rel="noopener">Kirim daftar "Mau" ke WA</a><a class="btn tg" id="dTG" target="_blank" rel="noopener">Telegram</a></div>
-<div class="places" id="dList"></div>
-<h2>Cara merekam date pakai Osmo Action 5 Pro</h2>
-<div class="places">${DATESHOTS.map((x, i) => `<article class="place"><h3>${i + 1}. ${x[0]}</h3><p>${x[1]}</p></article>`).join('')}</div>
-${tip('Cara membaca biaya:', `harga makan/kopi adalah perkiraan per orang dari menu dan ulasan, bisa berubah. Ongkos jalan dihitung pulang-pergi dari rumah (Pramuka, Jakarta Pusat): bensin Pertalite Rp10.000/l (motor ±40 km/l, mobil ±12 km/l), parkir resmi ±Rp2.000/jam motor dan ±Rp5.000/jam mobil selama 3 jam, ditambah perkiraan tol. Parkir mal dan parkir liar bisa lebih mahal. Hitung ulang dari rumahmu sendiri.`, 'warn')}
-<p class="small mute">Sumber riset: artikel hidden gem kafe Jaksel 2026 (Liputan6, KapanLagi), panduan hidden gem jakartatourism.org dan Time Out, berita keluhan parkir Tebet Eco Park (Kompas), tarif parkir Jakarta 2026 (detikOto, Metro TV) dan harga BBM Desember 2026. Konten TikTok/Instagram tidak bisa dibaca langsung, jadi cek ulasan terbaru di Google Maps sebelum berangkat.</p></div>`;
+  const st = store.get('dv-dates', {});
+  return `<div class="page"><header class="phead pink"><h1>Ide date 💕</h1><p class="sub">${DATES.length} tempat Jumat sore–Minggu malam · start dari rumah (Pramuka) · <b>${DATES.filter(d => st[d[0]] === 'done').length}</b> sudah · <b>${DATES.filter(d => st[d[0]] === 'want').length}</b> mau</p></header>
+${segHTML('dateSeg', [['tempat', 'Tempat'], ['rute', 'Rute'], ['weekend', 'Weekend'], ['rekam', 'Cara rekam']], '')}
+<div id="dateBody"></div></div>`;
 }
-function dateBind() {
-  if (!$('dList')) return;
-  const draw = () => {
-    store.set('dv-dates', dl); store.set('dv-dates-f', df);
-    const q = df.q.trim().toLowerCase();
-    const list = DATES.filter(d => (df.d === 'semua' || d[4].split(' ').includes(df.d)) && (df.c === 'Semua' || d[3] === df.c) && (df.p === 'semua' || d[5] === +df.p)
-      && (df.l === 'semua' || (df.l === 'mau' ? dl[d[0]] === 'want' : df.l === 'done' ? dl[d[0]] === 'done' : DTRAVEL[d[0]][3] === df.l))
-      && (!q || d.join(' ').toLowerCase().includes(q)));
-    const n = k => DATES.filter(d => dl[d[0]] === k).length;
-    $('dStats').innerHTML = `<div class="card"><div class="big">${n('done')}/${DATES.length}</div>sudah dicoba berdua</div><div class="card"><div class="big">${n('want')}</div>mau dicoba</div><div class="card"><div class="big">${DATES.filter(d => DTRAVEL[d[0]][3] === 'gem').length}</div>hidden gem</div>`;
-    $('dList').innerHTML = list.length ? list.map(d => {
-      const t = tripCost(d[0]), lab = LABEL[DTRAVEL[d[0]][3]], note = DTRAVEL[d[0]][4];
-      const ride = t.mode === 'kapal' ? 'Ongkos kapal sudah di perkiraan harga.' : t.mode === 'kereta' ? `KRL/MRT/TJ ±Rp10–30rb berdua PP. Kalau bawa kendaraan: motor ±${rp(t.motor)}, mobil ±${rp(t.mobil)}.` : t.mode === 'sepeda' ? 'Gratis kalau naik sepeda lipatmu.' : `Motor ±${rp(t.motor)}, mobil ±${rp(t.mobil)} (PP ±${t.km * 2} km, bensin + parkir${DTRAVEL[d[0]][2] ? ' + tol' : ''}).`;
-      return `<article class="place${dl[d[0]] === 'done' ? ' isdone' : ''}" data-id="${d[0]}"><div class="ptop"><span class="tag">${d[2]}</span><span class="tag t2">${d[3]}</span>${lab ? `<span class="lbl2 ${lab[1]}">${lab[0]}</span>` : ''}</div>
-<h3>${d[1]}</h3><p class="why">💕 ${d[7]}</p>
-<div class="modes">${d[4].split(' ').map(x => `<span>${DAYS.find(y => y[0] === x)[1]}</span>`).join('')}<span class="pr">${PRICE[d[5]]} · ${d[6]}/orang</span></div>
-<p><b>Naik apa:</b> ${t.best} paling enak. ${ride}</p>
+const routeDetail = r => `<p class="eyebrow">${r[1] === 'solo' ? '🎒 Solo' : '💕 Berdua'} · ${r[6]}</p><h3>${r[2]}</h3><dl class="facts"><dt>Naik</dt><dd>${r[3]}</dd><dt>Biaya</dt><dd>${r[5]}</dd></dl><ol class="timeline">${r[4].map(x => `<li>${x}</li>`).join('')}</ol><p class="tipline">💡 ${r[7]}</p><h4>Kirim ke</h4>${shareButtons((r[1] === 'solo' ? '🎒 ' : '💕 ') + r[2] + '\nNaik: ' + r[3] + '\n\n' + r[4].map((x, i) => (i + 1) + '. ' + x).join('\n') + '\n\nBiaya: ' + r[5], 'date')}`;
+const planDetail = p => `<p class="eyebrow">${p[2]} · ${p[3]}</p><h3>${p[1]}</h3><ol class="timeline days"><li><b>Jumat</b> ${p[4]}</li><li><b>Sabtu</b> ${p[5]}</li><li><b>Minggu</b> ${p[6]}</li></ol><h4>Kirim ke</h4>${shareButtons('💕 Rencana weekend: ' + p[1] + '\n' + p[2] + ' · ' + p[3] + '\n\nJumat: ' + p[4] + '\nSabtu: ' + p[5] + '\nMinggu: ' + p[6], 'date')}`;
+function dateBind(openId) {
+  if (!$('dateSeg')) return;
+  let eng;
+  const tp = tabbedPage('date', [['tempat'], ['rute'], ['weekend'], ['rekam']], t => {
+    const b = $('dateBody'); b.onclick = null;
+    if (t === 'tempat') {
+      b.innerHTML = '<div id="dateList"></div>';
+      eng = listEngine({
+        key: 'dt', host: 'dateList', statusKey: 'dv-dates', route: 'date', items: DATES, noun: 'tempat', placeholder: 'Cari: kopi, sunset, Menteng…', listTitle: '💕 Daftar date kita',
+        quick: [['all', 'Semua'], ['want', '★ Mau'], ['gem', '💎 Hidden gem'], ['jum', 'Jumat malam'], ['sab', 'Sabtu'], ['min', 'Minggu'], ['p1', '💸 Hemat'], ['done', '✓ Sudah']],
+        quickTest: (d, q, s) => q === 'want' ? s[d[0]] === 'want' : q === 'done' ? s[d[0]] === 'done' : q === 'gem' ? DTRAVEL[d[0]][3] === 'gem' : q === 'p1' ? d[5] === 1 : d[4].split(' ').includes(q),
+        filters: [
+          { key: 'c', label: 'Jenis', opts: DCATS.map(c => [c, DICON[c] + ' ' + c]), test: (d, v) => d[3] === v },
+          { key: 'p', label: 'Budget per orang', opts: [['1', '💸 Hemat < Rp75rb'], ['2', '💸💸 Sedang Rp75–200rb'], ['3', '💸💸💸 Pricey > Rp200rb']], test: (d, v) => d[5] === +v },
+          { key: 'r', label: 'Naik apa', opts: Object.entries(RIDE), test: (d, v) => DTRAVEL[d[0]][0] === v },
+          { key: 'l', label: 'Label', opts: Object.entries(LABEL).map(([k, v]) => [k, v[0]]), test: (d, v) => DTRAVEL[d[0]][3] === v },
+          { key: 'a', label: 'Wilayah', opts: [...new Set(DATES.map(d => d[2]))].map(a => [a, a]), test: (d, v) => d[2] === v }
+        ],
+        text: d => d.join(' ') + ' ' + DTRAVEL[d[0]][4],
+        icon: d => DICON[d[3]] || '💕',
+        meta: d => `<span>${d[2].replace('Jakarta ', 'Jak')}</span><span>·</span><span class="nw">${PRICE[d[5]]} ${d[6]}</span>${labelHTML(d[0])}`,
+        why: d => d[7],
+        detail: d => {
+          const t = tripCost(d[0]), note = DTRAVEL[d[0]][4];
+          const ride = t.mode === 'kapal' ? 'Ongkos kapal sudah masuk perkiraan harga.' : t.mode === 'sepeda' ? 'Gratis naik sepeda lipat.' : '';
+          return `<div class="dtop"><span class="ic big" aria-hidden="true">${DICON[d[3]]}</span><div><p class="eyebrow">${d[2]} · ${d[3]} ${labelHTML(d[0])}</p><h3>${d[1]}</h3></div></div>
+<p class="why">💕 ${d[7]}</p>
+<div class="kpis"><div><span>Per orang</span><b>${d[6]}</b><small>${PRICE[d[5]]} ${PRICEN[d[5]]}</small></div><div><span>Paling enak naik</span><b>${RIDE[t.mode]}</b><small>±${t.km} km dari rumah</small></div><div><span>Hari</span><b>${d[4].split(' ').map(x => DAYS.find(y => y[0] === x)[1].split(' ')[0]).join(', ')}</b></div></div>
+${t.mode === 'kapal' || t.mode === 'sepeda' ? `<p class="mute">${ride}</p>` : `<table class="cost"><tr><th>Ongkos PP dari rumah</th><th>Perkiraan</th></tr>${t.mode === 'kereta' ? '<tr><td>🚆 KRL/MRT/TJ berdua</td><td>Rp10–30rb</td></tr>' : ''}<tr><td>🏍️ Motor (bensin + parkir)</td><td>${rp(t.motor)}</td></tr><tr><td>🚗 Mobil (bensin + parkir${t.toll ? ' + tol' : ''})</td><td>${rp(t.mobil)}</td></tr></table>`}
 ${note ? `<p class="honest">⚠️ ${note}</p>` : ''}
-<p><b>Rekam pakai DJI:</b> ${d[8]}</p><p class="mute">💡 ${d[9]}</p>
-<div class="pact"><button class="pbtn${dl[d[0]] === 'done' ? ' on' : ''}" data-act="done">✓ Sudah</button><button class="pbtn${dl[d[0]] === 'want' ? ' on' : ''}" data-act="want">★ Mau</button><a class="pbtn" href="https://www.google.com/maps/search/?api=1&query=${enc(d[1] + ', ' + d[2])}" target="_blank" rel="noopener">Maps</a><a class="pbtn" target="_blank" rel="noopener" href="${waUrl('💕 Date yuk: ' + d[1] + ' (' + d[2] + ')\n' + d[7] + '\n' + PRICE[d[5]] + ' ' + d[6] + '/orang\n🗺️ https://www.google.com/maps/search/?api=1&query=' + enc(d[1] + ', ' + d[2]))}">Ajak via WA</a></div></article>`;
-    }).join('') : '<p class="mute">Tidak ada tempat yang cocok dengan filter ini.</p>';
-    const want = DATES.filter(d => dl[d[0]] === 'want');
-    const txt = '💕 Daftar date kita\n\n' + (want.length ? want : list.slice(0, 20)).map((d, i) => `${i + 1}. ${d[1]} (${d[2]}) · ${PRICE[d[5]]} ${d[6]}`).join('\n') + '\n\n' + location.href.split('#')[0] + '#date';
-    $('dWA').href = waUrl(txt); $('dTG').href = tgUrl(txt);
-  };
-  [['dD', 'd'], ['dC', 'c'], ['dP', 'p'], ['dL', 'l'], ['dQ', 'q']].forEach(([id, key]) => $(id).addEventListener('input', e => { df[key] = e.target.value; draw(); }));
-  $('dList').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const id = b.closest('.place').dataset.id; if (dl[id] === b.dataset.act) delete dl[id]; else dl[id] = b.dataset.act; draw(); });
-  $('dRand').addEventListener('click', () => {
-    const pool = DATES.filter(d => dl[d[0]] !== 'done'), d = pool[Math.floor(Math.random() * pool.length)] || DATES[0];
-    df = { d: 'semua', c: 'Semua', p: 'semua', l: 'semua', q: d[1] }; ['dD', 'dP', 'dL'].forEach(i => $(i).value = 'semua'); $('dC').value = 'Semua'; $('dQ').value = d[1]; draw();
-    $('dList').scrollIntoView({ behavior: 'smooth' });
+<dl class="facts"><dt>Rekam pakai DJI</dt><dd>${d[8]}</dd><dt>Tips</dt><dd>${d[9]}</dd></dl>`;
+        },
+        shareText: d => `💕 Date yuk: ${d[1]} (${d[2]})\n${d[7]}\n${PRICE[d[5]]} ${d[6]}/orang\n🗺️ ${mapsUrl(d[1], d[2])}`
+      });
+    } else if (t === 'rute') {
+      const rs = ui('rute', { u: 'berdua' });
+      const draw = () => { b.innerHTML = `${chipsHTML('ru', [['berdua', '💕 Berdua'], ['solo', '🎒 Solo trip']], rs.u)}<p class="count"><span>${rs.u === 'solo' ? 'Rute sehari untuk kamu sendiri, effortless dan unik.' : 'Beberapa tempat sekaligus dalam satu jalur, start dari rumah (Pramuka).'}</span></p><ul class="rows">${ROUTES.filter(r => r[1] === rs.u).map(r => `<li><button class="row" data-route="${r[0]}"><span class="ic" aria-hidden="true">${r[1] === 'solo' ? '🎒' : '🗺️'}</span><span class="rmain"><b>${r[2]}</b><span class="rmeta">${r[4].length} tempat · ${r[6]} · ${r[5].split('(')[0]}</span><span class="rwhy">${r[3]}</span></span><span class="chev" aria-hidden="true">›</span></button></li>`).join('')}</ul>`; };
+      draw();
+      b.onclick = e => { const c = e.target.closest('.qchip'); if (c) { rs.u = c.dataset.v; rs.save(); return draw(); } const r = e.target.closest('[data-route]'); if (r) openSheet(routeDetail(ROUTES.find(x => x[0] === r.dataset.route))); };
+    } else if (t === 'weekend') {
+      b.innerHTML = `<p class="count"><span>${PLANS.length} rencana Jumat–Minggu siap pakai</span></p><ul class="rows">${PLANS.map(p => `<li><button class="row" data-plan="${p[0]}"><span class="ic" aria-hidden="true">📅</span><span class="rmain"><b>${p[1]}</b><span class="rmeta">${p[2]} · ${p[3]}</span><span class="rwhy">Sabtu: ${p[5]}</span></span><span class="chev" aria-hidden="true">›</span></button></li>`).join('')}</ul>`;
+      b.onclick = e => { const r = e.target.closest('[data-plan]'); if (r) openSheet(planDetail(PLANS.find(x => x[0] === r.dataset.plan))); };
+    } else {
+      b.innerHTML = `<ol class="tips">${DATESHOTS.map(x => `<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol>
+<details class="note"><summary>Cara hitung biaya & sumber</summary><p>Harga makan/kopi adalah perkiraan per orang dan bisa berubah. Ongkos jalan dihitung pulang-pergi dari rumah (Pramuka): Pertalite Rp10.000/l, motor ±40 km/l, mobil ±12 km/l, parkir resmi ±Rp2.000/jam motor dan ±Rp5.000/jam mobil selama 3 jam, plus tol. Jarak adalah perkiraan, bukan hasil Google Maps.</p><p>Riset: artikel hidden gem kafe Jaksel 2026 (Liputan6, KapanLagi), jakartatourism.org, Time Out, berita keluhan parkir Tebet Eco Park (Kompas), tarif parkir 2026 (detikOto) dan harga BBM Desember 2026. TikTok/Instagram tidak bisa dibaca langsung: cek ulasan terbaru di Google Maps.</p></details>`;
+    }
   });
-  draw();
+  tp.show(openId ? 'tempat' : tp.cur());
+  if (openId && eng) eng.detail(openId);
 }
 
-/* router */
+/* ===== Beranda kelas ===== */
+const TOOLS = [['file', '💾', 'Memori & file', 'Kalkulator GB'], ['tur', '🧭', 'Tur DaVinci', 'Screenshot + klik'], ['sop', '✅', 'SOP edit', 'Checklist'], ['resep', '🎨', '26 resep look', 'Preview warna'], ['masalah', '🛠️', 'Masalah & shortcut', 'FAQ'], ['freelance', '💼', 'Freelance', 'Harga & klien'], ['software', '⚖️', 'DaVinci vs lain', 'Perbandingan']];
+function home() {
+  const total = LESSONS.length, d = LESSONS.filter(l => done[l.id]).length;
+  const next = LESSONS.find(l => !done[l.id]) || LESSONS[0], ni = LESSONS.indexOf(next);
+  const hs = ui('home', { lv: next.lv });
+  return `<div class="page"><section class="khero" style="--c:${lvOf(next.lv).color}">
+<p class="eyebrow">Kelas DaVinci · Osmo Action 5 Pro</p><h1>Dari nol sampai bisa dibayar untuk mengedit</h1>
+<div class="prog"><div class="ring" style="--p:${d / total * 100}"><b>${d}</b><span>/${total}</span></div><div><b>${d ? 'Lanjutkan belajar' : 'Mulai dari sini'}</b><span class="mute">Level ${next.lv}: ${lvOf(next.lv).name}</span></div></div>
+<a class="cta" href="#${next.id}"><span>Kelas ${ni + 1}</span><b>${next.title}</b><i aria-hidden="true">→</i></a></section>
+<h2 class="sh">Alat cepat</h2>
+<div class="tools">${TOOLS.map(t => `<a href="#${t[0]}"><span aria-hidden="true">${t[1]}</span><div><b>${t[2]}</b><small>${t[3]}</small></div></a>`).join('')}<button data-search><span aria-hidden="true">🔍</span><div><b>Cari apa saja</b><small>Kelas, tempat, resep</small></div></button></div>
+<h2 class="sh">Kelas per level</h2>
+${segHTML('lvSeg', LEVELS.map(l => [String(l.id), `${l.id}. ${l.name.split(' ')[0]}`]), String(hs.lv))}
+<div id="lvBody"></div></div>`;
+}
+function homeBind() {
+  if (!$('lvSeg')) return;
+  const hs = ui('home', { lv: 1 });
+  const show = id => {
+    hs.lv = +id; hs.save();
+    $('lvSeg').querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === String(id)));
+    const lv = lvOf(+id), ls = LESSONS.map((l, i) => [l, i]).filter(([l]) => l.lv === +id);
+    $('lvBody').innerHTML = `<div class="lvcard" style="--c:${lv.color}"><div class="lvtop"><h3>Level ${lv.id}: ${lv.name}</h3><span>${lv.when} · ${ls.filter(([l]) => done[l.id]).length}/${ls.length} selesai</span></div>
+<details><summary>Bisa apa setelah level ini?</summary><dl class="facts"><dt>Kemampuan</dt><dd>${lv.can}</dd><dt>Karya</dt><dd>${lv.output}</dd><dt>Peluang freelance</dt><dd>${lv.job}</dd></dl></details></div>
+<ul class="rows">${ls.map(([l, i]) => `<li class="${done[l.id] ? 'isdone' : ''}"><a class="row" href="#${l.id}"><span class="ic num">${done[l.id] ? '✓' : i + 1}</span><span class="rmain"><b>${l.title}</b><span class="rmeta">${l.dur}</span></span><span class="chev" aria-hidden="true">›</span></a></li>`).join('')}</ul>`;
+  };
+  $('lvSeg').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab); });
+  show(hs.lv);
+}
+
+/* ===== Halaman kelas ===== */
+function lesson(l) {
+  const i = LESSONS.indexOf(l), lv = lvOf(l.lv), prev = LESSONS[i - 1], next = LESSONS[i + 1];
+  return `<div class="lhead" style="--c:${lv.color}"><div class="read"><button class="crumb" data-lessons>Level ${lv.id}: ${lv.name} · Kelas ${i + 1}/${LESSONS.length} ▾</button><h1>${l.title}</h1><div class="meta"><span>⏱ ${l.dur}</span><span>${done[l.id] ? '✓ Selesai' : 'Belum selesai'}</span></div></div></div>
+<nav class="toc" id="toc" aria-label="Isi kelas"></nav>
+<article class="read" id="lessonBody">${l.html()}</article>
+<div class="pager"><div class="pin">${prev ? `<a class="pbtn2" href="#${prev.id}" aria-label="Kelas sebelumnya: ${esc(prev.title)}">←<span> ${prev.title}</span></a>` : '<span class="pbtn2 off">←</span>'}
+<button class="pdone${done[l.id] ? ' on' : ''}" id="markDone">${done[l.id] ? 'Selesai ✓' : 'Tandai selesai'}</button>
+${next ? `<a class="pbtn2" href="#${next.id}" aria-label="Kelas berikutnya: ${esc(next.title)}"><span>${next.title} </span>→</a>` : '<a class="pbtn2" href="#beranda">⌂</a>'}</div></div>`;
+}
+let tocObs;
+function lessonBind() {
+  const art = $('lessonBody'); if (!art) return;
+  let hs = [...art.querySelectorAll('h2')];
+  if (hs.length < 2) hs = [...art.querySelectorAll('h2, h3, figure.shot')];
+  const label = h => (h.tagName === 'FIGURE' ? (h.querySelector('figcaption b, figcaption strong') || h.querySelector('figcaption') || h).textContent : h.textContent).split(':')[0].trim().slice(0, 40);
+  hs.forEach((h, i) => h.id = 'b' + i);
+  $('toc').innerHTML = hs.length > 1 ? `<div class="tocin"><button data-top>↑ Awal</button>${hs.map((h, i) => `<button data-to="b${i}">${esc(label(h))}</button>`).join('')}</div>` : '';
+  $('toc').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.top) scrollTo({ top: 0, behavior: 'smooth' }); else $(b.dataset.to).scrollIntoView({ behavior: 'smooth' }); };
+  if (tocObs) tocObs.disconnect();
+  tocObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { $('toc').querySelectorAll('[data-to]').forEach(b => b.classList.toggle('on', b.dataset.to === e.target.id)); const on = $('toc').querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' }); } }), { rootMargin: '-100px 0px -55% 0px' });
+  hs.forEach(h => tocObs.observe(h));
+}
+function lessonsSheet() {
+  openSheet(`<h3>Semua kelas</h3>${LEVELS.map(lv => `<h4>Level ${lv.id}: ${lv.name}</h4><ul class="rows tight">${LESSONS.map((l, i) => [l, i]).filter(([l]) => l.lv === lv.id).map(([l, i]) => `<li class="${done[l.id] ? 'isdone' : ''}"><a class="row" href="#${l.id}" data-close><span class="ic num">${done[l.id] ? '✓' : i + 1}</span><span class="rmain"><b>${l.title}</b></span></a></li>`).join('')}</ul>`).join('')}`);
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-lessons]')) lessonsSheet(); if (e.target.closest('[data-search]')) openSearch(); });
+
+/* ===== Cari semua ===== */
+const strip = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+let IDX;
+const buildIdx = () => IDX || (IDX = [
+  ...LESSONS.map((l, i) => ({ g: 'Kelas', ic: '🎓', t: l.title, s: `Kelas ${i + 1} · Level ${l.lv}`, h: '#' + l.id, x: (l.title + ' ' + strip(l.html())).toLowerCase() })),
+  ...PLACES.map(p => ({ g: 'Tempat rekam', ic: PICON[p[3]], t: p[1], s: p[2], h: '#ide/' + p[0], x: (p.join(' ') + WHY[p[0]].join(' ')).toLowerCase() })),
+  ...DATES.map(d => ({ g: 'Ide date', ic: DICON[d[3]], t: d[1], s: `${d[2]} · ${PRICE[d[5]]} ${d[6]}`, h: '#date/' + d[0], x: (d.join(' ')).toLowerCase() })),
+  ...ROUTES.map(r => ({ g: 'Rute', ic: r[1] === 'solo' ? '🎒' : '🗺️', t: r[2], s: r[6], h: '#date', r: r[0], x: (r.flat().join(' ')).toLowerCase() })),
+  ...RECIPES.map(r => ({ g: 'Resep look', ic: '🎨', t: r[0], s: r[1], h: '#resep', x: (r[0] + ' ' + r[1] + ' ' + r[2] + ' ' + r[3]).toLowerCase() }))
+]);
+function openSearch() {
+  openSheet(`<label class="search big"><span aria-hidden="true">🔍</span><input type="search" id="gq" placeholder="Cari kelas, shortcut, tempat, resep…" aria-label="Cari di seluruh website"></label><div id="gres" class="gres"><p class="mute">Contoh: <button class="linkbtn" data-q="ripple">ripple delete</button> · <button class="linkbtn" data-q="sunset">sunset</button> · <button class="linkbtn" data-q="kopi">kopi</button> · <button class="linkbtn" data-q="wedding">wedding</button> · <button class="linkbtn" data-q="proxy">proxy</button></p></div>`);
+  const q = $('gq'), res = $('gres');
+  const run = () => {
+    const v = q.value.trim().toLowerCase(); if (v.length < 2) return;
+    const words = v.split(/\s+/), hits = buildIdx().filter(it => words.every(w => it.x.includes(w)));
+    const groups = [...new Set(hits.map(h => h.g))];
+    res.innerHTML = hits.length ? groups.map(g => `<h4>${g} <span class="mute">${hits.filter(h => h.g === g).length}</span></h4><ul class="rows tight">${hits.filter(h => h.g === g).slice(0, 8).map(h => `<li><a class="row" href="${h.h}"${h.r ? ` data-goroute="${h.r}"` : ''} data-close><span class="ic">${h.ic}</span><span class="rmain"><b>${h.t}</b><span class="rmeta">${h.s}</span></span></a></li>`).join('')}</ul>`).join('') : `<p class="mute">Tidak ada hasil untuk "${esc(q.value)}".</p>`;
+  };
+  q.addEventListener('input', run);
+  res.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) { q.value = b.dataset.q; run(); } const r = e.target.closest('[data-goroute]'); if (r) { const st = ui('date-tab', {}); st.tab = 'rute'; st.save(); const rs = ui('rute', {}); rs.u = ROUTES.find(x => x[0] === r.dataset.goroute)[1]; rs.save(); } });
+  setTimeout(() => q.focus(), 50);
+}
+addEventListener('keydown', e => { if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName))) { e.preventDefault(); openSearch(); } });
+
+/* ===== router ===== */
 function render() {
-  const h = location.hash.slice(1) || 'beranda';
+  const [h0, sub] = (location.hash.slice(1) || 'beranda').split('/');
+  const h = h0 || 'beranda';
   const l = LESSONS.find(x => x.id === h);
-  app.innerHTML = l ? lesson(l) : h === 'software' ? software() : h === 'ide' ? ide() : h === 'date' ? dateView() : home();
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + h));
+  if (sheet.open) { sheetClose = null; sheet.close(); }
+  app.innerHTML = l ? lesson(l) : h === 'software' ? `<div class="page">${software()}</div>` : h === 'ide' ? rekamView() : h === 'date' ? dateView() : home();
+  const sec = l || h === 'software' || h === 'beranda' || !['ide', 'date'].includes(h) ? 'kelas' : h;
+  document.querySelectorAll('[data-sec]').forEach(a => a.toggleAttribute('aria-current', a.dataset.sec === sec));
+  document.body.dataset.sec = sec; document.body.classList.toggle('inlesson', !!l);
   $('prog').style.width = (LESSONS.filter(x => done[x.id]).length / LESSONS.length * 100) + '%';
   document.title = l ? `Kelas ${LESSONS.indexOf(l) + 1}: ${l.title}` : h === 'ide' ? 'Ide rekaman Jabodetabek' : h === 'date' ? 'Ide date Jabodetabek' : 'Kelas edit video DaVinci';
-  extras();
+  scrollTo(0, 0);
+  extras(); homeBind(); lessonBind(); rekamBind(h === 'ide' && sub); dateBind(h === 'date' && sub);
   const md = $('markDone');
   if (md) md.addEventListener('click', () => { if (done[l.id]) delete done[l.id]; else done[l.id] = 1; store.set('dv-done', done); const y = scrollY; render(); scrollTo(0, y); });
-  scrollTo(0, 0);
 }
 addEventListener('hashchange', render);
 render();
