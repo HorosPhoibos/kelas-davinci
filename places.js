@@ -232,3 +232,35 @@ Object.assign(WHY, {
 'ria-sentosa': ['Bokeh lampu taman dengan gedung Sudirman', 'kereta motor', 'MRT Istora atau Senayan lalu jalan kaki'],
 'mikkro-cipete': ['Cafe hopping paling padat di Jakarta Selatan', 'kereta motor', 'MRT Cipete Raya, semua bisa jalan kaki']
 });
+
+/* Genap 100 (Des 2026): spot klasik yang sudah lama dikenal untuk foto/video, plus Kota Peruri & bianglala AEON dari Threads */
+PLACES.push(
+['halte-csw', 'Skybridge Halte CSW – MRT ASEAN', 'Jakarta Selatan', 'Transportasi', 'Blue hour dan malam', 'Walking shot di jembatan melengkung oranye, MRT lewat di bawah, timelapse bus TJ', 'SuperNight; Timelapse; HorizonBalancing untuk walking shot', 'Area transit: jangan menghalangi penumpang, tripod mini saja'],
+['jpm-tanah-abang', 'Skybridge Tanah Abang (JPM)', 'Jakarta Pusat', 'Transportasi', 'Pagi', 'Hyperlapse keramaian dari stasiun ke pasar, top-down kereta KRL', 'Hyperlapse; 4K 60 fps', 'Sangat padat: jaga kamera dan dompet'],
+['stasiun-kota', 'Stasiun Jakarta Kota (Beos)', 'Jakarta Barat', 'Transportasi', 'Pagi', 'Simetri atap lengkung peron, KRL masuk stasiun, slow-mo penumpang', 'Standard FOV, 4K 120 fps untuk slow-mo', 'Bangunan cagar budaya sejak 1929; satu rute dengan Kota Tua'],
+['stasiun-priok', 'Stasiun Tanjung Priok', 'Jakarta Utara', 'Sejarah & budaya', 'Pagi atau siang', 'Lorong peron putih yang panjang, detail jam & lampu tua, look Vintage', 'D-Log M 4K 25fps', 'Sepi dan luas; naik KRL dari Jakarta Kota'],
+['kota-intan', 'Jembatan Kota Intan', 'Jakarta Utara', 'Sejarah & budaya', 'Sore', 'Jembatan jungkit kayu merah ala Belanda, pantulan di kali, siluet saat sunset', 'D-Log M; look Vintage 70-an', 'Jalan kaki dari Kota Tua ±10 menit'],
+['muara-angke', 'Pasar ikan Muara Angke', 'Jakarta Utara', 'Kuliner', 'Subuh sampai pagi', 'Dokumenter kapal nelayan bongkar muatan, close-up ikan, POV jalan di dermaga', 'Normal 10-bit, 4K 60 fps; kamera di tali dada', 'Basah dan amis: pakai sandal; minta izin sebelum merekam orang'],
+['situ-lembang', 'Taman Situ Lembang', 'Jakarta Pusat', 'Alam & taman', 'Pagi', 'Danau kecil di tengah Menteng, pantulan pohon, orang memancing', 'D-Log M 4K 30fps', 'Dekat rumah (±5 km), sepi di pagi hari'],
+['cut-meutia', 'Masjid Cut Meutia (Menteng)', 'Jakarta Pusat', 'Sejarah & budaya', 'Pagi di luar jam salat', 'Bangunan kantor Belanda yang jadi masjid, simetri interior, kaca patri', 'Standard FOV; tripod mini', 'Berpakaian sopan dan minta izin pengurus'],
+['arsip-nasional', 'Gedung Arsip Nasional (Gajah Mada)', 'Jakarta Barat', 'Sejarah & budaya', 'Pagi', 'Rumah besar kolonial putih dengan taman, dolly pelan di serambi', 'D-Log M 4K 25fps; look Film potret hangat', 'Sering dipakai untuk foto prewedding; cek jam buka'],
+['kota-peruri', 'Kota Peruri (Blok M)', 'Jakarta Selatan', 'Kafe & estetik', 'Sore dan malam', 'Gedung bekas percetakan uang yang jadi ruang kreatif, B-roll kafe dan acara', '4K 60 fps; SuperNight untuk malam', 'Disebut di thread tempat gratis dekat transportasi umum (MRT Blok M, TJ CSW)'],
+['aeon-jgc', 'Bianglala AEON Jakarta Garden City', 'Jakarta Timur', 'Malam', 'Sunset sampai malam', 'Timelapse dari dalam kabin, bianglala menyala dari bawah', 'Timelapse; SuperNight', 'Disebut di thread ngedate Jakarta; pas digabung dengan makan di mal'],
+['taman-sempur', 'Taman Sempur (Bogor)', 'Bogor', 'Alam & taman', 'Pagi', 'Taman luas dengan view Gunung Salak saat cerah, orang olahraga pagi', 'D-Log M; Hyperlapse', 'Satu rute dengan Kebun Raya Bogor dan Suryakencana'],
+['cisadane', 'Tepi Kali Cisadane & Jembatan Berendeng', 'Tangerang', 'Malam', 'Sore sampai malam', 'Lampu jembatan memantul di sungai, perahu, kuliner tepi kali', 'SuperNight; Timelapse', 'Dekat Pasar Lama Tangerang, satu rute naik KRL']
+);
+Object.assign(WHY, {
+'halte-csw': ['Ikon transportasi baru Jakarta yang sangat fotogenik', 'kereta motor', 'MRT ASEAN langsung tersambung ke jembatan'],
+'jpm-tanah-abang': ['Potret keramaian Jakarta paling jujur', 'kereta', 'KRL Tanah Abang (transit Manggarai), keluar langsung ke JPM'],
+'stasiun-kota': ['Stasiun tua paling megah di Jakarta', 'kereta', 'KRL dari Pasar Senen/Jakarta Kota line'],
+'stasiun-priok': ['Stasiun kolonial yang sepi, jarang direkam', 'kereta motor', 'KRL Jakarta Kota–Tanjung Priok'],
+'kota-intan': ['Jembatan Belanda tertua yang masih berdiri di Jakarta', 'kereta jalan sepeda', 'KRL Jakarta Kota lalu jalan kaki'],
+'muara-angke': ['Bahan video dokumenter yang kuat dan autentik', 'motor mobil', 'Motor ±20 km lewat Gunung Sahari–Pluit, berangkat subuh'],
+'situ-lembang': ['Danau tenang di tengah kota, dekat rumah', 'sepeda motor', 'Sepeda lipat ±5 km lewat Menteng'],
+'cut-meutia': ['Arsitektur kolonial unik yang jadi masjid', 'sepeda motor', 'Sepeda lipat ±4 km; dekat Taman Menteng'],
+'arsip-nasional': ['Rumah kolonial cantik yang jarang ramai', 'motor kereta', 'TJ Koridor 1 halte Olimo/Mangga Besar'],
+'kota-peruri': ['Ruang kreatif baru dekat MRT', 'kereta motor', 'MRT Blok M atau TJ halte CSW'],
+'aeon-jgc': ['Satu-satunya bianglala besar di mal Jakarta Timur', 'motor mobil', 'Motor ±15 km lewat Pulogadung–Cakung'],
+'taman-sempur': ['Pagi Bogor yang sejuk dengan view gunung', 'kereta', 'KRL ke Bogor lalu jalan kaki ±15 menit'],
+'cisadane': ['Malam Tangerang yang hidup di tepi sungai', 'kereta', 'KRL ke Stasiun Tangerang lalu jalan kaki']
+});
